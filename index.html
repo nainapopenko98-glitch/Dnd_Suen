@@ -6,9 +6,28 @@
     <meta name="robots" content="noindex">
     <title>D&D Заклинания</title>
     <style>
-        /* --- Базовые стили --- */
+        /* --- ТЕМНАЯ ТЕМА (По умолчанию) --- */
         :root {
+            --bg-color: #1a1a2e;
+            --panel-bg: #16213e;
+            --card-bg: #0f3460;
+            --text-main: #e0e0e0;
+            --text-muted: #a0a0a0;
+            --border-color: #2a2a4a;
+            --mana-color: #4a90e2;
+            --btn-bg: #2a2a4a;
+            --btn-active: #3a3a6a;
+            --success: #4caf50;
+            --danger: #f44336;
+            --tag-bg: #2a2a4a;
+            --tag-color: #6ab0f3;
+            --info-box: #1f2b4d;
+        }
+
+        /* --- СВЕТЛАЯ ТЕМА (Если захотите переключить) --- */
+        body.light-theme {
             --bg-color: #f4f4f4;
+            --panel-bg: #ffffff;
             --card-bg: #ffffff;
             --text-main: #333;
             --text-muted: #666;
@@ -16,11 +35,11 @@
             --mana-color: #4a90e2;
             --btn-bg: #e0e0e0;
             --btn-active: #d0d0d0;
-            --success: #4caf50;
-            --danger: #f44336;
             --tag-bg: #e8f0fe;
             --tag-color: #1967d2;
+            --info-box: #f0f4f8;
         }
+
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             background-color: var(--bg-color);
@@ -28,13 +47,46 @@
             margin: 0;
             padding: 0;
             padding-bottom: 80px;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        /* --- Верхняя панель (Профиль) --- */
+        .profile-bar {
+            background: var(--panel-bg);
+            padding: 10px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .profile-name {
+            font-weight: bold;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .profile-select {
+            background: var(--bg-color);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            padding: 5px;
+            border-radius: 5px;
+            font-size: 0.9rem;
+        }
+        .theme-toggle {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-main);
         }
 
         /* --- Верхние вкладки --- */
         .main-tabs {
             display: flex;
-            background: #fff;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            background: var(--panel-bg);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
             position: sticky;
             top: 0;
             z-index: 200;
@@ -46,7 +98,7 @@
             font-weight: bold;
             cursor: pointer;
             border-bottom: 3px solid transparent;
-            color: #666;
+            color: var(--text-muted);
         }
         .main-tab.active {
             border-bottom-color: var(--mana-color);
@@ -60,7 +112,7 @@
         /* --- Вкладка 1: База знаний --- */
         .search-bar {
             padding: 10px;
-            background: #fff;
+            background: var(--panel-bg);
             position: sticky;
             top: 50px;
             z-index: 100;
@@ -74,6 +126,8 @@
             border-radius: 8px;
             box-sizing: border-box;
             font-size: 1rem;
+            background: var(--bg-color);
+            color: var(--text-main);
         }
         .btn-add-db {
             padding: 0 15px;
@@ -85,106 +139,92 @@
             cursor: pointer;
             font-size: 1rem;
         }
-        .btn-add-db:active { background: #3d8b40; }
 
         .container {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); /* Шире для красивого разворота */
             gap: 10px;
             padding: 10px;
             max-width: 800px;
             margin: 0 auto;
         }
 
-        /* --- Карточка --- */
+        /* --- Карточка (Красивая) --- */
         .card {
             background: var(--card-bg);
-            border: 2px solid #000;
-            border-radius: 8px;
-            display: flex;
-            flex-direction: column;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
             overflow: hidden;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-            position: relative;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
             transition: all 0.3s ease;
         }
         
         .card-header {
-            padding: 10px;
-            background: #fafafa;
+            padding: 12px;
             cursor: pointer;
             display: flex;
             justify-content: space-between;
-            align-items: flex-start;
+            align-items: center;
+            background: rgba(0,0,0,0.1); /* Легкое затемнение шапки */
         }
-        .card-title-wrapper { flex-grow: 1; padding-right: 10px; }
         .card-title {
             font-weight: bold;
             font-size: 1.1rem;
             margin: 0;
-            line-height: 1.2;
         }
         .card-subtitle {
-            font-size: 0.75rem;
+            font-size: 0.8rem;
             color: var(--text-muted);
-            font-style: italic;
             margin-top: 2px;
-        }
-        .card-badges {
-            display: flex;
-            gap: 4px;
-            font-size: 0.7rem;
-            margin-top: 5px;
-            flex-wrap: wrap;
-        }
-        .badge {
-            background: #eee;
-            padding: 2px 4px;
-            border-radius: 4px;
-            border: 1px solid #ccc;
-        }
-        .badge.level {
-            background: #333;
-            color: #fff;
-            border-color: #333;
-            font-weight: bold;
         }
         
         .expand-icon {
-            font-size: 1.2rem;
-            color: #999;
+            font-size: 1rem;
+            color: var(--text-muted);
             transition: transform 0.3s;
         }
         .card.expanded .expand-icon { transform: rotate(180deg); }
 
+        /* Детали карточки (как на скриншоте) */
         .card-details {
             display: none;
-            padding: 10px;
+            padding: 15px;
             border-top: 1px solid var(--border-color);
-            font-size: 0.85rem;
-            background: #fff;
+            font-size: 0.9rem;
         }
         .card.expanded .card-details { display: block; }
-        
-        .card-details p { margin: 0 0 10px 0; white-space: pre-wrap; }
-        
-        .tags-container {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 5px;
+
+        .info-block {
+            background: var(--info-box);
+            border-radius: 8px;
+            padding: 10px;
+            margin-bottom: 15px;
         }
+        .info-line {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 6px;
+            font-size: 0.85rem;
+        }
+        .info-line:last-child { margin-bottom: 0; }
+        .info-line span:first-child { font-weight: bold; }
+        
+        .desc-text { margin-bottom: 15px; line-height: 1.5; white-space: pre-wrap; }
+
+        .tags-container { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 15px; }
         .tag {
             background: var(--tag-bg);
             color: var(--tag-color);
-            padding: 2px 8px;
+            padding: 3px 8px;
             border-radius: 12px;
             font-size: 0.75rem;
+            border: 1px solid var(--border-color);
         }
 
         .btn-add-to-list {
-            margin-top: 10px;
             width: 100%;
-            padding: 8px;
+            padding: 10px;
             background: var(--mana-color);
             color: white;
             border: none;
@@ -192,55 +232,56 @@
             font-weight: bold;
             cursor: pointer;
         }
-        .btn-add-to-list:active { background: #357abd; }
 
         /* --- Вкладка 2: Боевой режим --- */
         .header {
-            background: #fff;
-            padding: 10px 15px;
+            background: var(--panel-bg);
+            padding: 15px;
             box-shadow: 0 2px 10px rgba(0,0,0,0.1);
             text-align: center;
+            border-bottom: 1px solid var(--border-color);
         }
         .mana-display { font-size: 1.2rem; font-weight: bold; margin-bottom: 5px; }
-        .mana-bar-bg { width: 100%; height: 20px; background: #ddd; border-radius: 10px; overflow: hidden; margin-bottom: 10px; }
+        .mana-bar-bg { width: 100%; height: 20px; background: var(--bg-color); border-radius: 10px; overflow: hidden; margin-bottom: 10px; border: 1px solid var(--border-color); }
         .mana-bar-fill { height: 100%; background: var(--mana-color); width: 100%; transition: width 0.3s, background 0.3s; }
         
         .settings-row { display: flex; justify-content: center; gap: 15px; font-size: 0.9rem; flex-wrap: wrap; }
-        .settings-row input { width: 60px; text-align: center; padding: 4px; }
+        .settings-row input { width: 60px; text-align: center; padding: 4px; background: var(--bg-color); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 4px; }
+        .settings-row select { background: var(--bg-color); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 4px; }
         
         .tabs-container {
             display: flex; gap: 8px; overflow-x: auto; padding: 10px 15px;
-            background: #fff; border-bottom: 1px solid var(--border-color);
+            background: var(--panel-bg); border-bottom: 1px solid var(--border-color);
         }
         .tabs-container::-webkit-scrollbar { display: none; }
         .tab-btn {
             padding: 6px 12px; border: 1px solid var(--border-color); border-radius: 20px;
-            background: #f9f9f9; white-space: nowrap; cursor: pointer; font-size: 0.9rem;
+            background: var(--bg-color); color: var(--text-main); white-space: nowrap; cursor: pointer; font-size: 0.9rem;
         }
         .tab-btn.active { background: var(--mana-color); color: white; border-color: var(--mana-color); }
-        .btn-new-tab { padding: 6px 12px; border: 1px dashed var(--border-color); border-radius: 20px; background: transparent; cursor: pointer; }
+        .btn-new-tab { padding: 6px 12px; border: 1px dashed var(--border-color); border-radius: 20px; background: transparent; color: var(--text-main); cursor: pointer; }
 
         .delete-btn {
-            position: absolute; top: 5px; right: 5px;
-            background: rgba(255,255,255,0.8); border: 1px solid var(--danger);
+            position: absolute; top: 10px; right: 10px;
+            background: rgba(244, 67, 54, 0.2); border: 1px solid var(--danger);
             color: var(--danger); border-radius: 50%; width: 24px; height: 24px;
             font-size: 14px; cursor: pointer; display: flex; align-items: center; justify-content: center;
         }
         .card-action {
-            padding: 10px; border: none; background: var(--mana-color); color: white;
+            padding: 12px; border: none; background: var(--mana-color); color: white;
             font-weight: bold; font-size: 0.9rem; cursor: pointer; width: 100%;
         }
-        .card-action:disabled { background: #ccc; cursor: not-allowed; }
+        .card-action:disabled { background: #555; color: #999; cursor: not-allowed; }
 
         /* --- Нижняя панель --- */
         .bottom-panel {
             position: fixed; bottom: 0; left: 0; width: 100%;
-            background: #fff; border-top: 2px solid var(--border-color); padding: 10px;
+            background: var(--panel-bg); border-top: 1px solid var(--border-color); padding: 10px;
             display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; box-sizing: border-box;
         }
         .bottom-panel button {
             flex: 1 1 30%; padding: 12px; border: none; border-radius: 8px;
-            font-size: 0.85rem; font-weight: bold; background: var(--btn-bg);
+            font-size: 0.85rem; font-weight: bold; background: var(--btn-bg); color: var(--text-main); cursor: pointer;
         }
         .btn-short-rest { border: 1px solid #f39c12; }
         .btn-long-rest { border: 1px solid #27ae60; }
@@ -249,36 +290,52 @@
         /* --- Модалки --- */
         .modal-overlay {
             position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.6); display: none; justify-content: center; align-items: center; z-index: 1000;
+            background: rgba(0,0,0,0.8); display: none; justify-content: center; align-items: center; z-index: 1000;
         }
         .modal-overlay.active { display: flex; }
         .modal {
-            background: #fff; width: 90%; max-width: 400px; border-radius: 10px;
+            background: var(--panel-bg); width: 90%; max-width: 400px; border-radius: 10px;
             padding: 20px; max-height: 90vh; overflow-y: auto; box-sizing: border-box;
+            border: 1px solid var(--border-color); color: var(--text-main);
         }
+        .modal h2 { margin-top: 0; }
         .form-group { margin-bottom: 10px; }
-        .form-group label { display: block; font-size: 0.85rem; margin-bottom: 4px; font-weight: bold; }
+        .form-group label { display: block; font-size: 0.85rem; margin-bottom: 4px; font-weight: bold; color: var(--text-muted); }
         .form-group input, .form-group select, .form-group textarea {
-            width: 100%; padding: 8px; border: 1px solid var(--border-color);
+            width: 100%; padding: 10px; border: 1px solid var(--border-color);
             border-radius: 5px; box-sizing: border-box; font-family: inherit;
+            background: var(--bg-color); color: var(--text-main);
         }
-        .form-group textarea { resize: vertical; min-height: 80px; }
+        .form-group textarea { resize: vertical; min-height: 100px; }
         .modal-buttons { display: flex; gap: 10px; margin-top: 15px; }
         .modal-buttons button { flex: 1; padding: 10px; border: none; border-radius: 5px; font-weight: bold; cursor: pointer; }
         .btn-save { background: var(--mana-color); color: white; }
-        .btn-cancel { background: #ccc; color: #333; }
+        .btn-cancel { background: var(--btn-bg); color: var(--text-main); }
 
         /* --- Уведомление --- */
         #toast {
             position: fixed; top: 20%; left: 50%; transform: translateX(-50%);
-            background: rgba(0,0,0,0.8); color: white; padding: 10px 20px;
+            background: rgba(0,0,0,0.9); color: white; padding: 12px 24px;
             border-radius: 20px; opacity: 0; transition: opacity 0.3s;
             pointer-events: none; z-index: 2000; text-align: center;
+            border: 1px solid var(--border-color);
         }
         #toast.show { opacity: 1; }
+
+        /* Иконки для инфо-блока */
+        .icon { width: 16px; text-align: center; }
     </style>
 </head>
 <body>
+
+    <!-- Панель профиля -->
+    <div class="profile-bar">
+        <div class="profile-name">
+            👤 <select id="char-select" class="profile-select" onchange="switchCharacter()"></select>
+            <button onclick="createCharacter()" style="background:none; border:none; color:var(--success); cursor:pointer; font-size:1.2rem;" title="Новый персонаж">➕</button>
+        </div>
+        <button class="theme-toggle" onclick="toggleTheme()" title="Сменить тему">🌓</button>
+    </div>
 
     <!-- Главные вкладки -->
     <div class="main-tabs">
@@ -290,7 +347,6 @@
     <div id="page-database" class="page-content active">
         <div class="search-bar">
             <input type="text" id="search-input" placeholder="Поиск по названию или #тегам" oninput="filterDatabase()">
-            <!-- ДОБАВЛЕНА КНОПКА -->
             <button class="btn-add-db" onclick="document.getElementById('modal-add-spell').classList.add('active')">+</button>
         </div>
         <div class="container" id="db-container"></div>
@@ -330,15 +386,11 @@
             <h2>Новое заклинание</h2>
             <div class="form-group">
                 <label>Название *</label>
-                <input type="text" id="add-name" placeholder="Огненный шар">
-            </div>
-            <div class="form-group">
-                <label>Английское название</label>
-                <input type="text" id="add-eng" placeholder="Fireball">
+                <input type="text" id="add-name" placeholder="Огненный снаряд">
             </div>
             <div class="form-row" style="display:flex; gap:10px;">
                 <div class="form-group" style="flex:1;">
-                    <label>Уровень</label>
+                    <label>Уровень (0 - заговор)</label>
                     <input type="number" id="add-level" value="0" min="0" max="9">
                 </div>
                 <div class="form-group" style="flex:1;">
@@ -346,13 +398,27 @@
                     <input type="text" id="add-time" placeholder="1 действие">
                 </div>
             </div>
+            <div class="form-row" style="display:flex; gap:10px;">
+                <div class="form-group" style="flex:1;">
+                    <label>Дистанция</label>
+                    <input type="text" id="add-range" placeholder="120 футов">
+                </div>
+                <div class="form-group" style="flex:1;">
+                    <label>Длительность</label>
+                    <input type="text" id="add-duration" placeholder="Мгновенная">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Компоненты</label>
+                <input type="text" id="add-components" placeholder="Вербальный, Соматический">
+            </div>
             <div class="form-group">
                 <label>Теги (через пробел)</label>
-                <input type="text" id="add-tags" placeholder="#урон #огонь #аое">
+                <input type="text" id="add-tags" placeholder="#урон #огонь">
             </div>
             <div class="form-group">
                 <label>Описание *</label>
-                <textarea id="add-desc" placeholder="Вы бросаете огненный шар..."></textarea>
+                <textarea id="add-desc" placeholder="Вы бросаете комок огня..."></textarea>
             </div>
             <div class="modal-buttons">
                 <button class="btn-cancel" onclick="closeModal('modal-add-spell')">Отмена</button>
@@ -389,49 +455,151 @@
     <div id="toast"></div>
 
     <script>
+        // --- КОНСТАНТЫ СТОИМОСТИ МАНЫ ---
+        const MANA_COSTS = {
+            0: 2,
+            1: 10,
+            2: 25,
+            3: 30,
+            4: 50,
+            5: 100,
+            6: 150,
+            7: 200,
+            8: 250,
+            9: 350
+        };
+
         // --- Состояние ---
-        let spells = []; 
+        let characters = [];
+        let activeCharId = null;
+        let spells = []; // База знаний общая для всех
         let folders = ["Все"]; 
         let currentFolder = "Все";
         let currentMana = 0;
-        let maxMana = 50;
         let shortRestPercent = 30;
         let spellToAddToFolder = null;
 
         // --- Инициализация данных ---
         function loadData() {
+            // Персонажи
+            const savedChars = localStorage.getItem('dnd_characters');
+            if (savedChars) {
+                characters = JSON.parse(savedChars);
+                activeCharId = localStorage.getItem('dnd_active_char');
+            } else {
+                // Создаем первого персонажа по умолчанию
+                characters = [{ id: '1', name: 'Мой Персонаж', maxMana: 50, currentMana: 50, shortRest: 30, folders: ["Все"] }];
+                activeCharId = '1';
+                saveAllData();
+            }
+
+            if (!characters.find(c => c.id === activeCharId)) {
+                activeCharId = characters[0].id;
+            }
+            updateProfileSelect();
+
+            // База заклинаний (Общая)
             const savedSpells = localStorage.getItem('dnd_spells_v2');
             if (savedSpells) {
                 spells = JSON.parse(savedSpells);
             } else {
                 spells = [
-                    { name: "Огненный шар", eng: "Fireball", level: 3, time: "1 действие", desc: "Яркий луч вспыхивает...", tags: ["#урон", "#огонь", "#аое", "#воплощение"] },
-                    { name: "Исцеление ран", eng: "Cure Wounds", level: 1, time: "1 действие", desc: "Восстанавливает 1d8 + мод.", tags: ["#лечение", "#воплощение", "#касание"] },
-                    { name: "Наставление", eng: "Guidance", level: 0, time: "1 действие", desc: "Добавляет 1d4 к проверке.", tags: ["#бафф", "#прорицание", "#касание"] }
+                    { name: "Огненный снаряд", eng: "Fire Bolt", level: 0, time: "1 действие", range: "120 футов", duration: "Мгновенная", components: "Вербальный, Соматический", desc: "Вы бросаете комок огня в существо или объект. При попадании цель получает 1d10 урона Огнём. Горючий объект загорается.", tags: ["#урон", "#огонь", "#воплощение"] },
+                    { name: "Исцеление ран", eng: "Cure Wounds", level: 1, time: "1 действие", range: "Касание", duration: "Мгновенная", components: "Вербальный, Соматический", desc: "Существо восстанавливает 1d8 + мод. характеристики хитов.", tags: ["#лечение", "#воплощение", "#касание"] }
                 ];
             }
 
-            const savedFolders = localStorage.getItem('dnd_folders_v2');
-            if (savedFolders) folders = JSON.parse(savedFolders);
-
-            const savedMaxMana = localStorage.getItem('dnd_max_mana');
-            if (savedMaxMana) {
-                maxMana = parseInt(savedMaxMana);
-                document.getElementById('max-mana-input').value = maxMana;
+            // Настройки темы
+            if (localStorage.getItem('dnd_theme') === 'light') {
+                document.body.classList.add('light-theme');
             }
+            
+            loadCharacterSettings();
+        }
 
-            const savedRest = localStorage.getItem('dnd_short_rest');
-            if (savedRest) {
-                shortRestPercent = parseInt(savedRest);
+        function saveAllData() {
+            localStorage.setItem('dnd_characters', JSON.stringify(characters));
+            localStorage.setItem('dnd_active_char', activeCharId);
+            localStorage.setItem('dnd_spells_v2', JSON.stringify(spells));
+        }
+
+        function saveCharacterSettings() {
+            const char = characters.find(c => c.id === activeCharId);
+            if (char) {
+                char.maxMana = maxMana;
+                char.currentMana = currentMana;
+                char.shortRest = shortRestPercent;
+                char.folders = folders;
+                saveAllData();
+            }
+        }
+
+        function loadCharacterSettings() {
+            const char = characters.find(c => c.id === activeCharId);
+            if (char) {
+                maxMana = char.maxMana || 50;
+                currentMana = char.currentMana !== undefined ? char.currentMana : maxMana;
+                shortRestPercent = char.shortRest || 30;
+                folders = char.folders || ["Все"];
+                currentFolder = "Все";
+
+                document.getElementById('max-mana-input').value = maxMana;
                 document.getElementById('short-rest-input').value = shortRestPercent;
             }
         }
 
-        function saveData() {
-            localStorage.setItem('dnd_spells_v2', JSON.stringify(spells));
-            localStorage.setItem('dnd_folders_v2', JSON.stringify(folders));
-            localStorage.setItem('dnd_max_mana', maxMana);
-            localStorage.setItem('dnd_short_rest', shortRestPercent);
+        // --- Профили персонажей ---
+        function updateProfileSelect() {
+            const select = document.getElementById('char-select');
+            select.innerHTML = '';
+            characters.forEach(c => {
+                const opt = document.createElement('option');
+                opt.value = c.id;
+                opt.textContent = c.name;
+                if (c.id === activeCharId) opt.selected = true;
+                select.appendChild(opt);
+            });
+        }
+
+        function switchCharacter() {
+            saveCharacterSettings(); // Сохраняем текущие настройки
+            activeCharId = document.getElementById('char-select').value;
+            loadCharacterSettings();
+            renderTabs();
+            renderPlayerCards();
+            updateUI();
+            localStorage.setItem('dnd_active_char', activeCharId);
+            showToast(`Персонаж: ${characters.find(c=>c.id===activeCharId).name}`, '#4a90e2');
+        }
+
+        function createCharacter() {
+            const name = prompt('Введите имя нового персонажа:');
+            if (name && name.trim()) {
+                const newId = Date.now().toString();
+                characters.push({
+                    id: newId,
+                    name: name.trim(),
+                    maxMana: 50,
+                    currentMana: 50,
+                    shortRest: 30,
+                    folders: ["Все"]
+                });
+                activeCharId = newId;
+                saveAllData();
+                updateProfileSelect();
+                loadCharacterSettings();
+                renderTabs();
+                renderPlayerCards();
+                updateUI();
+                showToast('Персонаж создан!', '#4caf50');
+            }
+        }
+
+        // --- Тема ---
+        function toggleTheme() {
+            document.body.classList.toggle('light-theme');
+            const isLight = document.body.classList.contains('light-theme');
+            localStorage.setItem('dnd_theme', isLight ? 'light' : 'dark');
         }
 
         // --- Переключение главных вкладок ---
@@ -469,23 +637,26 @@
                 const card = document.createElement('div');
                 card.className = 'card';
                 const tagsHtml = (spell.tags || []).map(t => `<span class="tag">${t}</span>`).join('');
+                const cost = MANA_COSTS[spell.level] || 0;
 
                 card.innerHTML = `
                     <div class="card-header" onclick="toggleCard(this)">
-                        <div class="card-title-wrapper">
-                            <div class="card-title">${spell.name}</div>
-                            <div class="card-subtitle">${spell.eng || ''}</div>
-                            <div class="card-badges">
-                                <span class="badge level">${spell.level} ур.</span>
-                                ${spell.time ? `<span class="badge">${spell.time}</span>` : ''}
-                            </div>
+                        <div>
+                            <div class="card-title">${spell.name} [${spell.eng || ''}]</div>
+                            <div class="card-subtitle">${spell.level === 0 ? 'Заговор' : spell.level + ' уровень'} • Стоимость: ${cost} маны</div>
                         </div>
                         <div class="expand-icon">▼</div>
                     </div>
                     <div class="card-details">
-                        <p>${spell.desc}</p>
+                        <div class="info-block">
+                            ${spell.time ? `<div class="info-line"><span class="icon">⏳</span> <span>Время:</span> ${spell.time}</div>` : ''}
+                            ${spell.range ? `<div class="info-line"><span class="icon">📏</span> <span>Дистанция:</span> ${spell.range}</div>` : ''}
+                            ${spell.duration ? `<div class="info-line"><span class="icon">⏱️</span> <span>Длительность:</span> ${spell.duration}</div>` : ''}
+                            ${spell.components ? `<div class="info-line"><span class="icon">🖐️</span> <span>Компоненты:</span> ${spell.components}</div>` : ''}
+                        </div>
+                        <div class="desc-text">${spell.desc}</div>
                         <div class="tags-container">${tagsHtml}</div>
-                        <button class="btn-add-to-list" onclick="event.stopPropagation(); promptAddToList('${spell.name}')">➕ В мой список</button>
+                        <button class="btn-add-to-list" onclick="event.stopPropagation(); promptAddToList('${spell.name}')">➕ В список персонажа</button>
                     </div>
                 `;
                 container.appendChild(card);
@@ -518,14 +689,18 @@
         }
 
         function confirmAddToFolder(folderName) {
-            const exists = spells.find(s => s.name === spellToAddToFolder && s.folder === folderName);
+            const char = characters.find(c => c.id === activeCharId);
+            // Проверяем, есть ли уже это заклинание в папке у этого персонажа
+            // (в базе spells хранятся все заклинания, но мы помечаем их принадлежность через свойство owner)
+            const exists = spells.find(s => s.name === spellToAddToFolder && s.folder === folderName && s.owner === activeCharId);
+            
             if (exists) {
                 showToast('Это заклинание уже есть в списке!', '#f39c12');
             } else {
                 const baseSpell = spells.find(s => s.name === spellToAddToFolder && !s.folder);
                 if (baseSpell) {
-                    spells.push({ ...baseSpell, folder: folderName });
-                    saveData();
+                    spells.push({ ...baseSpell, folder: folderName, owner: activeCharId });
+                    saveAllData();
                     showToast('Добавлено в список!', '#4caf50');
                 }
             }
@@ -552,7 +727,7 @@
                 const name = prompt('Название нового списка:');
                 if (name && name.trim() && !folders.includes(name.trim())) {
                     folders.push(name.trim());
-                    saveData();
+                    saveCharacterSettings();
                     renderTabs();
                 }
             };
@@ -563,18 +738,21 @@
             const container = document.getElementById('player-container');
             container.innerHTML = '';
 
-            let filtered = spells.filter(s => currentFolder === "Все" || s.folder === currentFolder);
+            // Фильтруем: заклинания принадлежащие ТЕКУЩЕМУ персонажу и находящиеся в ТЕКУЩЕЙ папке
+            let filtered = spells.filter(s => s.owner === activeCharId && s.folder === currentFolder);
+
+            // Если папка "Все", показываем только базовые, без owner
             if (currentFolder === "Все") {
-                filtered = spells.filter(s => !s.folder);
+                filtered = spells.filter(s => !s.folder); // Или s.owner === undefined
             }
 
             if (filtered.length === 0) {
-                container.innerHTML = '<p style="text-align:center; width:100%; color:#888;">В этом списке пусто. Добавьте заклинания из базы!</p>';
+                container.innerHTML = '<p style="text-align:center; width:100%; color:#888;">В этом списке пусто.</p>';
                 return;
             }
 
             filtered.forEach((spell) => {
-                const cost = spell.level === 0 ? 2 : 10 * spell.level;
+                const cost = MANA_COSTS[spell.level] || 0;
                 const realIndex = spells.indexOf(spell); 
 
                 const card = document.createElement('div');
@@ -583,11 +761,9 @@
                 card.innerHTML = `
                     ${spell.folder ? `<button class="delete-btn" onclick="removeFromFolder(${realIndex})">✕</button>` : ''}
                     <div class="card-header" style="cursor:default;">
-                        <div class="card-title-wrapper">
+                        <div>
                             <div class="card-title">${spell.name}</div>
-                            <div class="card-badges">
-                                <span class="badge level">${spell.level} ур.</span>
-                            </div>
+                            <div class="card-subtitle">${spell.level === 0 ? 'Заговор' : spell.level + ' ур.'} • ${cost} маны</div>
                         </div>
                     </div>
                     <button class="card-action" data-cost="${cost}" onclick="castSpell(${cost}, '${spell.name}')">
@@ -602,7 +778,7 @@
         function removeFromFolder(index) {
             if(confirm('Убрать из этого списка?')) {
                 spells.splice(index, 1);
-                saveData();
+                saveAllData();
                 renderPlayerCards();
             }
         }
@@ -628,6 +804,7 @@
         function castSpell(cost, name) {
             if (currentMana >= cost) {
                 currentMana -= cost;
+                saveCharacterSettings(); // Сохраняем ману
                 updateUI();
                 showToast(`✨ ${name} (-${cost} маны)`, '#4caf50');
             } else {
@@ -638,12 +815,14 @@
         function shortRest() {
             const restore = Math.floor(maxMana * (shortRestPercent / 100));
             currentMana = Math.min(maxMana, currentMana + restore);
+            saveCharacterSettings();
             updateUI();
             showToast(`⛺ Короткий отдых: +${restore} маны`, '#f39c12');
         }
 
         function longRest() {
             currentMana = maxMana;
+            saveCharacterSettings();
             updateUI();
             showToast(`🌙 Длинный отдых`, '#27ae60');
         }
@@ -652,6 +831,7 @@
         function drinkPotion(roll) {
             const restore = roll * 2;
             currentMana = Math.min(maxMana, currentMana + restore);
+            saveCharacterSettings();
             updateUI();
             closeModal('modal-potion');
             showToast(`🧪 Зелье: +${restore} маны`, '#8e44ad');
@@ -668,24 +848,30 @@
 
             const newSpell = {
                 name: name,
-                eng: document.getElementById('add-eng').value.trim(),
+                eng: document.getElementById('add-eng') ? document.getElementById('add-eng').value.trim() : '',
                 level: parseInt(document.getElementById('add-level').value) || 0,
                 time: document.getElementById('add-time').value.trim(),
+                range: document.getElementById('add-range').value.trim(),
+                duration: document.getElementById('add-duration').value.trim(),
+                components: document.getElementById('add-components').value.trim(),
                 desc: desc,
                 tags: tags
             };
 
             spells.push(newSpell);
-            saveData();
+            saveAllData();
             filterDatabase();
             closeModal('modal-add-spell');
             showToast('Заклинание добавлено в базу!', '#27ae60');
             
             // Очистка формы
             document.getElementById('add-name').value = '';
-            document.getElementById('add-eng').value = '';
-            document.getElementById('add-tags').value = '';
             document.getElementById('add-desc').value = '';
+            document.getElementById('add-tags').value = '';
+            document.getElementById('add-time').value = '';
+            document.getElementById('add-range').value = '';
+            document.getElementById('add-duration').value = '';
+            document.getElementById('add-components').value = '';
         }
 
         // ================== СЛУЖЕБНЫЕ ==================
@@ -703,19 +889,19 @@
             if (isNaN(val) || val < 1) val = 1;
             maxMana = val;
             if (currentMana > maxMana) currentMana = maxMana;
-            saveData(); updateUI();
+            saveCharacterSettings(); updateUI();
         });
 
         document.getElementById('short-rest-input').addEventListener('change', (e) => {
             shortRestPercent = parseInt(e.target.value);
-            saveData();
+            saveCharacterSettings();
         });
 
         // Запуск
         loadData();
         filterDatabase();
         renderTabs();
-        currentMana = maxMana;
+        renderPlayerCards();
         updateUI();
     </script>
 </body>
