@@ -1,849 +1,1295 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <meta name="robots" content="noindex">
-    <title>D&D Заклинания</title>
-    <style>
-        :root {
-            --bg-color: #1a1a2e;
-            --panel-bg: #16213e;
-            --card-bg: #0f3460;
-            --text-main: #e0e0e0;
-            --text-muted: #a0a0a0;
-            --border-color: #2a2a4a;
-            --mana-color: #4a90e2;
-            --btn-bg: #2a2a4a;
-            --success: #4caf50;
-            --danger: #f44336;
-            --tag-bg: #2a2a4a;
-            --tag-color: #6ab0f3;
-            --info-box: #1f2b4d;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>D&D Заклинания</title>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<style>
+:root {
+    --bg-color: #1a1a2e; --panel-bg: #16213e; --card-bg: #0f3460;
+    --text-main: #e0e0e0; --text-muted: #a0a0a0; --border-color: #2a2a4a;
+    --mana-color: #4a90e2; --btn-bg: #2a2a4a; --success: #4caf50;
+    --danger: #f44336; --tag-bg: #2a2a4a; --tag-color: #6ab0f3;
+    --info-box: #1f2b4d; --warning: #f39c12;
+}
+body.light-theme {
+    --bg-color: #f4f4f4; --panel-bg: #ffffff; --card-bg: #ffffff;
+    --text-main: #333; --text-muted: #666; --border-color: #ccc;
+    --btn-bg: #e0e0e0; --tag-bg: #e8f0fe; --tag-color: #1967d2;
+    --info-box: #f0f4f8;
+}
+* { box-sizing: border-box; }
+body {
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    background: var(--bg-color); color: var(--text-main);
+    margin: 0; padding: 0 0 90px 0;
+    transition: background-color .3s, color .3s;
+}
+button { font-family: inherit; }
 
-        body.light-theme {
-            --bg-color: #f4f4f4;
-            --panel-bg: #ffffff;
-            --card-bg: #ffffff;
-            --text-main: #333;
-            --text-muted: #666;
-            --border-color: #ccc;
-            --mana-color: #4a90e2;
-            --btn-bg: #e0e0e0;
-            --tag-bg: #e8f0fe;
-            --tag-color: #1967d2;
-            --info-box: #f0f4f8;
-        }
+.profile-bar {
+    background: var(--panel-bg); padding: 10px 15px;
+    display: flex; justify-content: space-between; align-items: center;
+    border-bottom: 1px solid var(--border-color); flex-wrap: wrap; gap: 8px;
+}
+.profile-name { font-weight: bold; display: flex; align-items: center; gap: 8px; }
+.profile-select {
+    background: var(--bg-color); color: var(--text-main);
+    border: 1px solid var(--border-color); padding: 5px; border-radius: 5px;
+}
+.theme-toggle { background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--text-main); }
 
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: var(--bg-color);
-            color: var(--text-main);
-            margin: 0;
-            padding: 0;
-            padding-bottom: 80px;
-            transition: background-color 0.3s, color 0.3s;
-        }
+.main-tabs {
+    display: flex; background: var(--panel-bg);
+    box-shadow: 0 2px 5px rgba(0,0,0,.2);
+    position: sticky; top: 0; z-index: 200;
+}
+.main-tab {
+    flex: 1; padding: 15px; text-align: center; font-weight: bold;
+    cursor: pointer; border-bottom: 3px solid transparent; color: var(--text-muted);
+}
+.main-tab.active { border-bottom-color: var(--mana-color); color: var(--mana-color); }
+.page-content { display: none; }
+.page-content.active { display: block; }
 
-        /* --- Профиль --- */
-        .profile-bar {
-            background: var(--panel-bg);
-            padding: 10px 15px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-bottom: 1px solid var(--border-color);
-        }
-        .profile-name { font-weight: bold; font-size: 1.1rem; display: flex; align-items: center; gap: 8px; }
-        .profile-select {
-            background: var(--bg-color); color: var(--text-main); border: 1px solid var(--border-color);
-            padding: 5px; border-radius: 5px; font-size: 0.9rem;
-        }
-        .theme-toggle { background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--text-main); }
+.search-container {
+    padding: 10px; background: var(--panel-bg);
+    position: sticky; top: 50px; z-index: 100;
+    border-bottom: 1px solid var(--border-color);
+}
+.search-bar { display: flex; gap: 8px; align-items: center; }
+.search-bar input {
+    flex-grow: 1; padding: 12px; border: 1px solid var(--border-color);
+    border-radius: 8px; font-size: 1rem;
+    background: var(--bg-color); color: var(--text-main);
+}
+.btn-icon {
+    padding: 0 14px; height: 44px; border: none; border-radius: 8px;
+    font-weight: bold; cursor: pointer; font-size: 1.1rem;
+    display: inline-flex; align-items: center; justify-content: center;
+}
+.btn-add-db { background: var(--success); color: white; }
+.btn-sort { background: var(--btn-bg); color: var(--text-main); }
+.btn-sort.active { background: var(--mana-color); color: white; }
 
-        /* --- Вкладки --- */
-        .main-tabs {
-            display: flex; background: var(--panel-bg); box-shadow: 0 2px 5px rgba(0,0,0,0.2);
-            position: sticky; top: 0; z-index: 200;
-        }
-        .main-tab {
-            flex: 1; padding: 15px; text-align: center; font-weight: bold; cursor: pointer;
-            border-bottom: 3px solid transparent; color: var(--text-muted);
-        }
-        .main-tab.active { border-bottom-color: var(--mana-color); color: var(--mana-color); }
+.quick-tags {
+    display: none; flex-wrap: wrap; gap: 8px; margin-top: 10px;
+    max-height: 120px; overflow-y: auto; padding: 5px 0;
+}
+.quick-tags.active { display: flex; }
+.quick-tag-btn {
+    background: var(--bg-color); border: 1px solid var(--border-color);
+    color: var(--text-main); padding: 4px 10px; border-radius: 15px;
+    font-size: .8rem; cursor: pointer;
+}
+.quick-tag-btn:hover { border-color: var(--mana-color); color: var(--mana-color); }
 
-        .page-content { display: none; }
-        .page-content.active { display: block; }
+.container {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 10px; padding: 10px; max-width: 800px; margin: 0 auto;
+}
 
-        /* --- Поиск и теги --- */
-        .search-container {
-            padding: 10px;
-            background: var(--panel-bg);
-            position: sticky;
-            top: 50px;
-            z-index: 100;
-            border-bottom: 1px solid var(--border-color);
-        }
-        .search-bar { display: flex; gap: 10px; }
-        .search-bar input {
-            flex-grow: 1; padding: 12px; border: 1px solid var(--border-color); border-radius: 8px;
-            box-sizing: border-box; font-size: 1rem; background: var(--bg-color); color: var(--text-main);
-        }
-        .btn-add-db {
-            padding: 0 15px; background: var(--success); color: white; border: none;
-            border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 1.2rem;
-        }
+.card {
+    background: var(--card-bg); border: 1px solid var(--border-color);
+    border-radius: 10px; overflow: hidden; position: relative;
+    box-shadow: 0 4px 6px rgba(0,0,0,.1); transition: all .3s ease;
+}
+.card-header {
+    padding: 12px; cursor: pointer; display: flex;
+    justify-content: space-between; align-items: center;
+    background: rgba(0,0,0,.1);
+}
+.card-title { font-weight: bold; font-size: 1.05rem; margin: 0; padding-right: 25px; word-break: break-word; }
+.card-subtitle { font-size: .8rem; color: var(--text-muted); margin-top: 2px; }
+.edit-btn {
+    position: absolute; top: 10px; right: 35px; background: none;
+    border: none; font-size: 1.1rem; cursor: pointer; color: var(--text-muted);
+}
+.edit-btn:hover { color: var(--mana-color); }
+.expand-icon { color: var(--text-muted); transition: transform .3s; }
+.card.expanded .expand-icon { transform: rotate(180deg); }
+.card-details { display: none; padding: 15px; border-top: 1px solid var(--border-color); font-size: .9rem; }
+.card.expanded .card-details { display: block; }
+.info-block { background: var(--info-box); border-radius: 8px; padding: 10px; margin-bottom: 12px; }
+.info-line { display: flex; gap: 6px; margin-bottom: 5px; font-size: .85rem; }
+.info-line:last-child { margin-bottom: 0; }
+.desc-text { margin-bottom: 12px; line-height: 1.5; white-space: pre-wrap; word-break: break-word; }
+.tags-container { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 12px; }
+.tag {
+    background: var(--tag-bg); color: var(--tag-color); padding: 3px 8px;
+    border-radius: 12px; font-size: .75rem; border: 1px solid var(--border-color);
+    cursor: pointer;
+}
+.tag:hover { background: var(--tag-color); color: var(--bg-color); }
+.btn-add-to-list {
+    width: 100%; padding: 10px; background: var(--mana-color); color: white;
+    border: none; border-radius: 5px; font-weight: bold; cursor: pointer;
+}
 
-        /* Панель быстрых тегов */
-        .quick-tags {
-            display: none;
-            flex-wrap: wrap;
-            gap: 8px;
-            margin-top: 10px;
-            max-height: 120px;
-            overflow-y: auto;
-            padding: 5px 0;
-        }
-        .quick-tags.active { display: flex; }
-        .quick-tag-btn {
-            background: var(--bg-color); border: 1px solid var(--border-color); color: var(--text-main);
-            padding: 4px 10px; border-radius: 15px; font-size: 0.8rem; cursor: pointer;
-        }
-        .quick-tag-btn:hover { border-color: var(--mana-color); color: var(--mana-color); }
+.header {
+    background: var(--panel-bg); padding: 15px; text-align: center;
+    border-bottom: 1px solid var(--border-color);
+}
+.mana-display { font-size: 1.2rem; font-weight: bold; margin-bottom: 5px; }
+.mana-bar-bg {
+    width: 100%; height: 20px; background: var(--bg-color);
+    border-radius: 10px; overflow: hidden; margin-bottom: 10px;
+    border: 1px solid var(--border-color);
+}
+.mana-bar-fill { height: 100%; background: var(--mana-color); width: 100%; transition: width .3s, background .3s; }
+.settings-row { display: flex; justify-content: center; gap: 15px; font-size: .9rem; flex-wrap: wrap; }
+.settings-row input, .settings-row select {
+    padding: 4px; background: var(--bg-color); color: var(--text-main);
+    border: 1px solid var(--border-color); border-radius: 4px;
+}
+.settings-row input { width: 70px; text-align: center; }
+.tabs-container {
+    display: flex; gap: 8px; overflow-x: auto;
+    padding: 10px 15px; background: var(--panel-bg);
+    border-bottom: 1px solid var(--border-color);
+}
+.tabs-container::-webkit-scrollbar { display: none; }
+.tab-btn {
+    padding: 6px 12px; border: 1px solid var(--border-color); border-radius: 20px;
+    background: var(--bg-color); color: var(--text-main); white-space: nowrap;
+    cursor: pointer; font-size: .9rem; position: relative;
+}
+.tab-btn.active { background: var(--mana-color); color: white; border-color: var(--mana-color); }
+.tab-btn .tab-del {
+    margin-left: 6px; opacity: .6; font-weight: bold;
+}
+.tab-btn .tab-del:hover { opacity: 1; }
+.btn-new-tab {
+    padding: 6px 12px; border: 1px dashed var(--border-color); border-radius: 20px;
+    background: transparent; color: var(--text-main); cursor: pointer;
+}
+.delete-btn {
+    position: absolute; top: 10px; right: 10px;
+    background: rgba(244,67,54,.2); border: 1px solid var(--danger);
+    color: var(--danger); border-radius: 50%; width: 26px; height: 26px;
+    font-size: 14px; cursor: pointer; display: flex;
+    align-items: center; justify-content: center;
+}
+.card-action {
+    padding: 12px; border: none; background: var(--mana-color);
+    color: white; font-weight: bold; font-size: .9rem; cursor: pointer; width: 100%;
+}
+.card-action:disabled { background: #555; color: #999; cursor: not-allowed; }
 
-        .container {
-            display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-            gap: 10px; padding: 10px; max-width: 800px; margin: 0 auto;
-        }
+.bottom-panel {
+    position: fixed; bottom: 0; left: 0; width: 100%;
+    background: var(--panel-bg); border-top: 1px solid var(--border-color);
+    padding: 10px; display: flex; gap: 10px; justify-content: center;
+}
+.bottom-panel button {
+    flex: 1; max-width: 200px; padding: 12px; border: none; border-radius: 8px;
+    font-size: .85rem; font-weight: bold; background: var(--btn-bg);
+    color: var(--text-main); cursor: pointer;
+}
 
-        /* --- Карточка --- */
-        .card {
-            background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 10px;
-            overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.1); transition: all 0.3s ease;
-            position: relative;
-        }
-        
-        .card-header {
-            padding: 12px; cursor: pointer; display: flex; justify-content: space-between;
-            align-items: center; background: rgba(0,0,0,0.1);
-        }
-        .card-title { font-weight: bold; font-size: 1.1rem; margin: 0; padding-right: 25px; }
-        .card-subtitle { font-size: 0.8rem; color: var(--text-muted); margin-top: 2px; }
-        
-        .edit-btn {
-            position: absolute; top: 10px; right: 35px;
-            background: none; border: none; font-size: 1.1rem; cursor: pointer;
-            color: var(--text-muted); opacity: 0.7;
-        }
-        .edit-btn:hover { opacity: 1; color: var(--mana-color); }
+.modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,.8);
+    display: none; justify-content: center; align-items: center;
+    z-index: 1000; padding: 10px;
+}
+.modal-overlay.active { display: flex; }
+.modal {
+    background: var(--panel-bg); width: 100%; max-width: 520px;
+    border-radius: 10px; padding: 20px; max-height: 92vh;
+    overflow-y: auto; border: 1px solid var(--border-color); color: var(--text-main);
+}
+.modal h2 { margin-top: 0; font-size: 1.2rem; }
+.form-group { margin-bottom: 10px; }
+.form-group label { display: block; font-size: .85rem; margin-bottom: 4px; font-weight: bold; color: var(--text-muted); }
+.form-group input, .form-group select, .form-group textarea {
+    width: 100%; padding: 10px; border: 1px solid var(--border-color);
+    border-radius: 5px; font-family: inherit; font-size: .95rem;
+    background: var(--bg-color); color: var(--text-main);
+}
+.form-group textarea { resize: vertical; min-height: 100px; }
+.form-row { display: flex; gap: 10px; }
+.form-row .form-group { flex: 1; }
+.modal-buttons { display: flex; gap: 10px; margin-top: 15px; flex-wrap: wrap; }
+.modal-buttons button {
+    flex: 1; padding: 12px; border: none; border-radius: 5px;
+    font-weight: bold; cursor: pointer; min-width: 100px;
+}
+.btn-save { background: var(--mana-color); color: white; }
+.btn-cancel { background: var(--btn-bg); color: var(--text-main); }
+.btn-danger { background: var(--danger); color: white; }
+.btn-secondary { background: var(--warning); color: white; }
 
-        .expand-icon { font-size: 1rem; color: var(--text-muted); transition: transform 0.3s; }
-        .card.expanded .expand-icon { transform: rotate(180deg); }
+.ocr-zone {
+    border: 2px dashed var(--border-color); border-radius: 8px;
+    padding: 15px; text-align: center; margin-bottom: 12px;
+    cursor: pointer; transition: border-color .2s;
+}
+.ocr-zone:hover { border-color: var(--mana-color); }
+.ocr-zone img { max-width: 100%; max-height: 150px; border-radius: 5px; margin-top: 8px; }
+.ocr-progress {
+    margin-top: 8px; font-size: .85rem; color: var(--mana-color);
+    display: none;
+}
+.ocr-progress.active { display: block; }
+.ocr-progress-bar {
+    height: 6px; background: var(--bg-color); border-radius: 3px;
+    overflow: hidden; margin-top: 5px;
+}
+.ocr-progress-fill { height: 100%; background: var(--mana-color); width: 0%; transition: width .2s; }
 
-        .card-details { display: none; padding: 15px; border-top: 1px solid var(--border-color); font-size: 0.9rem; }
-        .card.expanded .card-details { display: block; }
-
-        .info-block {
-            background: var(--info-box); border-radius: 8px; padding: 10px; margin-bottom: 15px;
-        }
-        .info-line {
-            display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 0.85rem;
-        }
-        .info-line:last-child { margin-bottom: 0; }
-        
-        .desc-text { margin-bottom: 15px; line-height: 1.5; white-space: pre-wrap; }
-
-        .tags-container { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 15px; }
-        .tag {
-            background: var(--tag-bg); color: var(--tag-color); padding: 3px 8px;
-            border-radius: 12px; font-size: 0.75rem; border: 1px solid var(--border-color);
-            cursor: pointer; text-decoration: underline dotted;
-        }
-        .tag:hover { background: var(--tag-color); color: var(--bg-color); }
-
-        .btn-add-to-list {
-            width: 100%; padding: 10px; background: var(--mana-color); color: white;
-            border: none; border-radius: 5px; font-weight: bold; cursor: pointer;
-        }
-
-        /* --- Боевой режим --- */
-        .header { background: var(--panel-bg); padding: 15px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); text-align: center; border-bottom: 1px solid var(--border-color); }
-        .mana-display { font-size: 1.2rem; font-weight: bold; margin-bottom: 5px; }
-        .mana-bar-bg { width: 100%; height: 20px; background: var(--bg-color); border-radius: 10px; overflow: hidden; margin-bottom: 10px; border: 1px solid var(--border-color); }
-        .mana-bar-fill { height: 100%; background: var(--mana-color); width: 100%; transition: width 0.3s, background 0.3s; }
-        
-        .settings-row { display: flex; justify-content: center; gap: 15px; font-size: 0.9rem; flex-wrap: wrap; }
-        .settings-row input { width: 60px; text-align: center; padding: 4px; background: var(--bg-color); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 4px; }
-        .settings-row select { background: var(--bg-color); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 4px; }
-        
-        .tabs-container { display: flex; gap: 8px; overflow-x: auto; padding: 10px 15px; background: var(--panel-bg); border-bottom: 1px solid var(--border-color); }
-        .tabs-container::-webkit-scrollbar { display: none; }
-        .tab-btn { padding: 6px 12px; border: 1px solid var(--border-color); border-radius: 20px; background: var(--bg-color); color: var(--text-main); white-space: nowrap; cursor: pointer; font-size: 0.9rem; }
-        .tab-btn.active { background: var(--mana-color); color: white; border-color: var(--mana-color); }
-        .btn-new-tab { padding: 6px 12px; border: 1px dashed var(--border-color); border-radius: 20px; background: transparent; color: var(--text-main); cursor: pointer; }
-
-        .delete-btn {
-            position: absolute; top: 10px; right: 10px; background: rgba(244, 67, 54, 0.2); border: 1px solid var(--danger);
-            color: var(--danger); border-radius: 50%; width: 24px; height: 24px;
-            font-size: 14px; cursor: pointer; display: flex; align-items: center; justify-content: center;
-        }
-        .card-action { padding: 12px; border: none; background: var(--mana-color); color: white; font-weight: bold; font-size: 0.9rem; cursor: pointer; width: 100%; }
-        .card-action:disabled { background: #555; color: #999; cursor: not-allowed; }
-
-        /* --- Нижняя панель --- */
-        .bottom-panel { position: fixed; bottom: 0; left: 0; width: 100%; background: var(--panel-bg); border-top: 1px solid var(--border-color); padding: 10px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; box-sizing: border-box; }
-        .bottom-panel button { flex: 1 1 30%; padding: 12px; border: none; border-radius: 8px; font-size: 0.85rem; font-weight: bold; background: var(--btn-bg); color: var(--text-main); cursor: pointer; }
-
-        /* --- Модалки --- */
-        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); display: none; justify-content: center; align-items: center; z-index: 1000; }
-        .modal-overlay.active { display: flex; }
-        .modal { background: var(--panel-bg); width: 90%; max-width: 400px; border-radius: 10px; padding: 20px; max-height: 90vh; overflow-y: auto; box-sizing: border-box; border: 1px solid var(--border-color); color: var(--text-main); }
-        .modal h2 { margin-top: 0; }
-        .form-group { margin-bottom: 10px; }
-        .form-group label { display: block; font-size: 0.85rem; margin-bottom: 4px; font-weight: bold; color: var(--text-muted); }
-        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 5px; box-sizing: border-box; font-family: inherit; background: var(--bg-color); color: var(--text-main); }
-        .form-group textarea { resize: vertical; min-height: 100px; }
-        .modal-buttons { display: flex; gap: 10px; margin-top: 15px; }
-        .modal-buttons button { flex: 1; padding: 10px; border: none; border-radius: 5px; font-weight: bold; cursor: pointer; }
-        .btn-save { background: var(--mana-color); color: white; }
-        .btn-cancel { background: var(--btn-bg); color: var(--text-main); }
-
-        #toast {
-            position: fixed; top: 20%; left: 50%; transform: translateX(-50%);
-            background: rgba(0,0,0,0.9); color: white; padding: 12px 24px;
-            border-radius: 20px; opacity: 0; transition: opacity 0.3s;
-            pointer-events: none; z-index: 2000; text-align: center; border: 1px solid var(--border-color);
-        }
-        #toast.show { opacity: 1; }
-
-        .icon { width: 16px; text-align: center; }
-    </style>
+#toast {
+    position: fixed; top: 20%; left: 50%; transform: translateX(-50%);
+    background: rgba(0,0,0,.9); color: white; padding: 12px 24px;
+    border-radius: 20px; opacity: 0; transition: opacity .3s;
+    pointer-events: none; z-index: 2000; text-align: center;
+    border: 1px solid var(--border-color); max-width: 90%;
+}
+#toast.show { opacity: 1; }
+.icon { width: 18px; text-align: center; }
+.help-text { font-size: .75rem; color: var(--text-muted); margin-top: 4px; line-height: 1.4; }
+</style>
 </head>
 <body>
 
-    <div class="profile-bar">
-        <div class="profile-name">
-            👤 <select id="char-select" class="profile-select" onchange="switchCharacter()"></select>
-            <button onclick="createCharacter()" style="background:none; border:none; color:var(--success); cursor:pointer; font-size:1.2rem;" title="Новый персонаж">➕</button>
-        </div>
+<div class="profile-bar">
+    <div class="profile-name">
+        👤 <select id="char-select" class="profile-select"></select>
+        <button onclick="createCharacter()" style="background:none; border:none; color:var(--success); cursor:pointer; font-size:1.2rem;" title="Новый персонаж">➕</button>
+        <button onclick="deleteCharacter()" style="background:none; border:none; color:var(--danger); cursor:pointer; font-size:1rem;" title="Удалить персонажа">🗑️</button>
+    </div>
+    <div style="display:flex; gap:6px; align-items:center;">
+        <button onclick="exportData()" class="theme-toggle" title="Экспорт JSON">💾</button>
+        <button onclick="importData()" class="theme-toggle" title="Импорт JSON">📥</button>
         <button class="theme-toggle" onclick="toggleTheme()" title="Сменить тему">🌓</button>
     </div>
+</div>
 
-    <div class="main-tabs">
-        <div class="main-tab active" onclick="switchTab('database', this)">📖 Все заклинания</div>
-        <div class="main-tab" onclick="switchTab('player', this)">⚔️ Мой список</div>
-    </div>
+<div class="main-tabs">
+    <div class="main-tab active" data-tab="database">📖 Все заклинания</div>
+    <div class="main-tab" data-tab="player">⚔️ Мой список</div>
+</div>
 
-    <!-- ================= ВКЛАДКА 1 ================= -->
-    <div id="page-database" class="page-content active">
-        <div class="search-container">
-            <div class="search-bar">
-                <input type="text" id="search-input" placeholder="Поиск по названию или #тегам" oninput="filterDatabase()" onfocus="showQuickTags()">
-                <button class="btn-add-db" onclick="openSpellModal()">+</button>
-            </div>
-            <!-- Панель быстрых тегов -->
-            <div class="quick-tags" id="quick-tags-container"></div>
+<div id="page-database" class="page-content active">
+    <div class="search-container">
+        <div class="search-bar">
+            <input type="text" id="search-input" placeholder="Поиск по названию или #тегам">
+            <button class="btn-icon btn-sort" id="sort-btn" onclick="toggleSort()" title="Сортировать по уровню">🔽</button>
+            <button class="btn-icon btn-add-db" onclick="openSpellModal()" title="Новое заклинание">+</button>
         </div>
-        <div class="container" id="db-container"></div>
+        <div class="quick-tags" id="quick-tags-container"></div>
     </div>
+    <div class="container" id="db-container"></div>
+</div>
 
-    <!-- ================= ВКЛАДКА 2 ================= -->
-    <div id="page-player" class="page-content">
-        <div class="header">
-            <div class="mana-display">Мана: <span id="current-mana">0</span> / <span id="max-mana-display">0</span></div>
-            <div class="mana-bar-bg"><div class="mana-bar-fill" id="mana-bar" style="width: 0%;"></div></div>
-            <div class="settings-row">
-                <label>Макс. мана: <input type="number" id="max-mana-input" value="50" min="1"></label>
-                <label>Кор. отдых: 
-                    <select id="short-rest-input">
-                        <option value="20">20%</option>
-                        <option value="30">30%</option>
-                    </select>
-                </label>
-            </div>
-        </div>
-        <div class="tabs-container" id="tabs-container"></div>
-        <div class="container" id="player-container"></div>
-        <div class="bottom-panel">
-            <button class="btn-short-rest" onclick="shortRest()">Кор. отдых</button>
-            <button class="btn-long-rest" onclick="longRest()">Длинный отдых</button>
-            <button class="btn-potion" onclick="openPotionModal()">Зелье (1d4*2)</button>
+<div id="page-player" class="page-content">
+    <div class="header">
+        <div class="mana-display">Мана: <span id="current-mana">0</span> / <span id="max-mana-display">0</span></div>
+        <div class="mana-bar-bg"><div class="mana-bar-fill" id="mana-bar"></div></div>
+        <div class="settings-row">
+            <label>Макс. мана: <input type="number" id="max-mana-input" value="50" min="1" max="9999"></label>
+            <label>Кор. отдых:
+                <select id="short-rest-input">
+                    <option value="20">20%</option>
+                    <option value="30">30%</option>
+                </select>
+            </label>
         </div>
     </div>
+    <div class="tabs-container" id="tabs-container"></div>
+    <div class="container" id="player-container"></div>
+    <div class="bottom-panel">
+        <button onclick="shortRest()">Кор. отдых</button>
+        <button onclick="longRest()">Длинный отдых</button>
+        <button onclick="openPotionModal()">Зелье (1d4×2)</button>
+    </div>
+</div>
 
-    <!-- Модалка добавления/редактирования -->
-    <div class="modal-overlay" id="modal-add-spell">
-        <div class="modal">
-            <h2 id="modal-title">Новое заклинание</h2>
-            <input type="hidden" id="edit-spell-index" value="-1">
-            <div class="form-group">
-                <label>Название *</label>
-                <input type="text" id="add-name" placeholder="Огненный снаряд">
+<!-- Модалка заклинания -->
+<div class="modal-overlay" id="modal-add-spell">
+    <div class="modal">
+        <h2 id="modal-title">Новое заклинание</h2>
+        <input type="hidden" id="edit-spell-id" value="">
+
+        <div class="form-group">
+            <label>📝 Вставить текст заклинания</label>
+            <textarea id="paste-text-input" placeholder="4. Мелкие фокусы [Prestidigitation]&#10;Название: Мелкие фокусы&#10;Английское название: Prestidigitation&#10;Уровень: 0&#10;Время: 1 действие&#10;Дистанция: 10 футов&#10;Длительность: 1 час&#10;Компоненты: Вербальный, Соматический&#10;Теги: #утилита #социалка&#10;Описание: Вы создаёте магический эффект..." style="min-height:130px; font-size:.85rem;"></textarea>
+            <div style="display:flex; gap:8px; margin-top:8px;">
+                <button type="button" class="btn-save" style="flex:1;" onclick="parsePastedText()">📋 Заполнить поля</button>
+                <button type="button" class="btn-cancel" style="flex:0 0 auto; padding:10px 14px;" onclick="clearPasteText()" title="Очистить">✕</button>
             </div>
-            <div class="form-group">
-                <label>Английское название</label>
-                <input type="text" id="add-eng" placeholder="Fire Bolt">
-            </div>
-            <div class="form-row" style="display:flex; gap:10px;">
-                <div class="form-group" style="flex:1;">
-                    <label>Уровень</label>
-                    <input type="number" id="add-level" value="0" min="0" max="9">
+            <div class="help-text">Поддерживаются русские и английские ключи: Название/Name, Уровень/Level, Время/Casting Time, Дистанция/Range, Длительность/Duration, Компоненты/Components, Теги/Tags, Описание/Description. Первая строка «N. Название [Eng]» тоже распознаётся.</div>
+        </div>
+
+        <div class="form-group">
+            <label>📸 Распознать скриншот</label>
+            <div class="ocr-zone" id="ocr-zone" onclick="document.getElementById('ocr-file').click()">
+                <div>Нажмите, чтобы загрузить скриншот заклинания</div>
+                <div class="help-text">Поддерживается английский текст (D&D Beyond, Roll20). Поля заполнятся автоматически — отредактируйте и сохраните.</div>
+                <div class="ocr-progress" id="ocr-progress">
+                    <span id="ocr-status">Обработка...</span>
+                    <div class="ocr-progress-bar"><div class="ocr-progress-fill" id="ocr-progress-fill"></div></div>
                 </div>
-                <div class="form-group" style="flex:1;">
-                    <label>Время</label>
-                    <input type="text" id="add-time" placeholder="1 действие">
-                </div>
+                <img id="ocr-preview" style="display:none;" alt="">
             </div>
-            <div class="form-row" style="display:flex; gap:10px;">
-                <div class="form-group" style="flex:1;">
-                    <label>Дистанция</label>
-                    <input type="text" id="add-range" placeholder="120 футов">
-                </div>
-                <div class="form-group" style="flex:1;">
-                    <label>Длительность</label>
-                    <input type="text" id="add-duration" placeholder="Мгновенная">
-                </div>
+            <input type="file" id="ocr-file" accept="image/*" style="display:none;">
+        </div>
+
+        <div class="form-group">
+            <label>Название *</label>
+            <input type="text" id="add-name" placeholder="Огненный снаряд">
+        </div>
+        <div class="form-group">
+            <label>Английское название</label>
+            <input type="text" id="add-eng" placeholder="Fire Bolt">
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label>Уровень (0–9)</label>
+                <input type="number" id="add-level" value="0" min="0" max="9">
             </div>
             <div class="form-group">
-                <label>Компоненты</label>
-                <input type="text" id="add-components" placeholder="Вербальный, Соматический">
+                <label>Время</label>
+                <input type="text" id="add-time" placeholder="1 действие">
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label>Дистанция</label>
+                <input type="text" id="add-range" placeholder="120 футов">
             </div>
             <div class="form-group">
-                <label>Теги (через пробел)</label>
-                <input type="text" id="add-tags" placeholder="#урон #огонь">
-            </div>
-            <div class="form-group">
-                <label>Описание *</label>
-                <textarea id="add-desc" placeholder="Вы бросаете комок огня..."></textarea>
-            </div>
-            <div class="modal-buttons">
-                <button class="btn-cancel" onclick="closeModal('modal-add-spell')">Отмена</button>
-                <button class="btn-save" onclick="saveNewSpell()">Сохранить</button>
+                <label>Длительность</label>
+                <input type="text" id="add-duration" placeholder="Мгновенная">
             </div>
         </div>
-    </div>
-
-    <div class="modal-overlay" id="modal-choose-folder">
-        <div class="modal">
-            <h2>В какой список добавить?</h2>
-            <div id="folder-choose-list" style="display:flex; flex-direction:column; gap:10px; margin-bottom:15px;"></div>
-            <div class="modal-buttons">
-                <button class="btn-cancel" onclick="closeModal('modal-choose-folder')">Отмена</button>
-            </div>
+        <div class="form-group">
+            <label>Компоненты</label>
+            <input type="text" id="add-components" placeholder="Вербальный, Соматический">
+        </div>
+        <div class="form-group">
+            <label>Теги (через пробел)</label>
+            <input type="text" id="add-tags" placeholder="#урон #огонь">
+        </div>
+        <div class="form-group">
+            <label>Описание *</label>
+            <textarea id="add-desc" placeholder="Вы бросаете комок огня..."></textarea>
+        </div>
+        <div class="modal-buttons">
+            <button class="btn-cancel" onclick="closeModal('modal-add-spell')">Отмена</button>
+            <button class="btn-save" onclick="saveNewSpell()">Сохранить</button>
         </div>
     </div>
+</div>
 
-    <div class="modal-overlay" id="modal-potion">
-        <div class="modal" style="text-align: center;">
-            <h2>Результат броска 1d4</h2>
-            <div style="display:flex; justify-content:center; gap:10px; margin: 20px 0;">
-                <button class="btn-save" style="padding: 15px; font-size: 1.5rem; flex:1;" onclick="drinkPotion(1)">1</button>
-                <button class="btn-save" style="padding: 15px; font-size: 1.5rem; flex:1;" onclick="drinkPotion(2)">2</button>
-                <button class="btn-save" style="padding: 15px; font-size: 1.5rem; flex:1;" onclick="drinkPotion(3)">3</button>
-                <button class="btn-save" style="padding: 15px; font-size: 1.5rem; flex:1;" onclick="drinkPotion(4)">4</button>
-            </div>
-            <button class="btn-cancel" style="width:100%; padding:10px; border:none; border-radius:5px; font-weight:bold;" onclick="closeModal('modal-potion')">Отмена</button>
+<div class="modal-overlay" id="modal-choose-folder">
+    <div class="modal">
+        <h2>В какой список добавить?</h2>
+        <div id="folder-choose-list" style="display:flex; flex-direction:column; gap:10px; margin-bottom:15px;"></div>
+        <div class="modal-buttons">
+            <button class="btn-cancel" onclick="closeModal('modal-choose-folder')">Отмена</button>
         </div>
     </div>
+</div>
 
-    <div id="toast"></div>
+<div class="modal-overlay" id="modal-potion">
+    <div class="modal" style="text-align:center;">
+        <h2>Результат броска 1d4</h2>
+        <div style="display:flex; justify-content:center; gap:10px; margin:20px 0;">
+            <button class="btn-save" style="padding:15px; font-size:1.5rem; flex:1;" onclick="drinkPotion(1)">1</button>
+            <button class="btn-save" style="padding:15px; font-size:1.5rem; flex:1;" onclick="drinkPotion(2)">2</button>
+            <button class="btn-save" style="padding:15px; font-size:1.5rem; flex:1;" onclick="drinkPotion(3)">3</button>
+            <button class="btn-save" style="padding:15px; font-size:1.5rem; flex:1;" onclick="drinkPotion(4)">4</button>
+        </div>
+        <button class="btn-cancel" style="width:100%;" onclick="closeModal('modal-potion')">Отмена</button>
+    </div>
+</div>
 
-    <script>
-        const MANA_COSTS = { 0: 2, 1: 10, 2: 25, 3: 30, 4: 50, 5: 100, 6: 150, 7: 200, 8: 250, 9: 350 };
+<div id="toast"></div>
 
-        let characters = [];
-        let activeCharId = null;
-        let spells = []; 
-        let folders = ["Все"]; 
-        let currentFolder = "Все";
-        let currentMana = 0;
-        let shortRestPercent = 30;
-        let spellToAddToFolder = null;
+<script>
+'use strict';
 
-        // --- Инициализация ---
-        function loadData() {
-            const savedChars = localStorage.getItem('dnd_characters');
-            if (savedChars) {
-                characters = JSON.parse(savedChars);
-                activeCharId = localStorage.getItem('dnd_active_char');
-            } else {
-                characters = [{ id: '1', name: 'Мой Персонаж', maxMana: 50, currentMana: 50, shortRest: 30, folders: ["Все"] }];
-                activeCharId = '1';
-                saveAllData();
-            }
-            if (!characters.find(c => c.id === activeCharId)) activeCharId = characters[0].id;
-            updateProfileSelect();
+/* ============ КОНСТАНТЫ ============ */
+const MANA_COSTS = { 0: 2, 1: 10, 2: 25, 3: 30, 4: 50, 5: 100, 6: 150, 7: 200, 8: 250, 9: 350 };
+const STORAGE_KEYS = {
+    chars: 'dnd_characters_v4',
+    activeChar: 'dnd_active_char_v4',
+    spells: 'dnd_spells_v4',
+    theme: 'dnd_theme'
+};
 
-            const savedSpells = localStorage.getItem('dnd_spells_v3');
-            if (savedSpells) {
-                spells = JSON.parse(savedSpells);
-            } else {
-                spells = [
-                    { name: "Огненный снаряд", eng: "Fire Bolt", level: 0, time: "1 действие", range: "120 футов", duration: "Мгновенная", components: "Вербальный, Соматический", desc: "Вы бросаете комок огня в существо или объект. При попадании цель получает 1d10 урона Огнём.", tags: ["#урон", "#огонь", "#воплощение"] },
-                    { name: "Исцеление ран", eng: "Cure Wounds", level: 1, time: "1 действие", range: "Касание", duration: "Мгновенная", components: "Вербальный, Соматический", desc: "Существо восстанавливает 1d8 + мод. характеристики хитов.", tags: ["#лечение", "#воплощение", "#касание"] }
-                ];
-            }
-            if (localStorage.getItem('dnd_theme') === 'light') document.body.classList.add('light-theme');
-            loadCharacterSettings();
+/* ============ СОСТОЯНИЕ ============ */
+let characters = [];
+let activeCharId = null;
+let spellDatabase = [];
+let sortByLevelAsc = false;
+let characterSpells = {};
+let maxMana = 50;
+let currentMana = 0;
+let shortRestPercent = 30;
+let pendingSpellId = null;
+
+/* ============ УТИЛИТЫ ============ */
+function escapeHtml(str) {
+    if (str == null) return '';
+    return String(str)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+function uid() {
+    return (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
+}
+function debounce(fn, wait) {
+    let t;
+    return (...args) => { clearTimeout(t); t = setTimeout(() => fn(...args), wait); };
+}
+function showToast(msg, color = '#333') {
+    const toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.style.backgroundColor = color;
+    toast.classList.add('show');
+    clearTimeout(toast._timer);
+    toast._timer = setTimeout(() => toast.classList.remove('show'), 2200);
+}
+function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+function openModal(id) { document.getElementById(id).classList.add('active'); }
+
+/* ============ ХРАНЕНИЕ ============ */
+function saveAll() {
+    localStorage.setItem(STORAGE_KEYS.chars, JSON.stringify(characters));
+    localStorage.setItem(STORAGE_KEYS.activeChar, activeCharId || '');
+    localStorage.setItem(STORAGE_KEYS.spells, JSON.stringify({ spellDatabase, characterSpells }));
+}
+function saveCharacterSettings() {
+    const c = characters.find(x => x.id === activeCharId);
+    if (!c) return;
+    c.maxMana = maxMana;
+    c.currentMana = currentMana;
+    c.shortRest = shortRestPercent;
+    c.folders = c.folders || ['Все'];
+    saveAll();
+}
+
+function loadData() {
+    const savedChars = localStorage.getItem(STORAGE_KEYS.chars);
+    if (savedChars) {
+        try { characters = JSON.parse(savedChars) || []; } catch { characters = []; }
+    }
+    if (!Array.isArray(characters) || characters.length === 0) {
+        characters = [{ id: uid(), name: 'Мой Персонаж', maxMana: 50, currentMana: 50, shortRest: 30, folders: ['Все'] }];
+    }
+    activeCharId = localStorage.getItem(STORAGE_KEYS.activeChar) || characters[0].id;
+    if (!characters.find(c => c.id === activeCharId)) activeCharId = characters[0].id;
+
+    const savedSpells = localStorage.getItem(STORAGE_KEYS.spells);
+    if (savedSpells) {
+        try {
+            const parsed = JSON.parse(savedSpells);
+            spellDatabase = Array.isArray(parsed.spellDatabase) ? parsed.spellDatabase : [];
+            characterSpells = parsed.characterSpells && typeof parsed.characterSpells === 'object' ? parsed.characterSpells : {};
+        } catch {
+            spellDatabase = [];
+            characterSpells = {};
         }
-
-        function saveAllData() {
-            localStorage.setItem('dnd_characters', JSON.stringify(characters));
-            localStorage.setItem('dnd_active_char', activeCharId);
-            localStorage.setItem('dnd_spells_v3', JSON.stringify(spells));
-        }
-
-        function saveCharacterSettings() {
-            const char = characters.find(c => c.id === activeCharId);
-            if (char) {
-                char.maxMana = maxMana;
-                char.currentMana = currentMana;
-                char.shortRest = shortRestPercent;
-                char.folders = folders;
-                saveAllData();
-            }
-        }
-
-        function loadCharacterSettings() {
-            const char = characters.find(c => c.id === activeCharId);
-            if (char) {
-                maxMana = char.maxMana || 50;
-                currentMana = char.currentMana !== undefined ? char.currentMana : maxMana;
-                shortRestPercent = char.shortRest || 30;
-                folders = char.folders || ["Все"];
-                currentFolder = "Все";
-                document.getElementById('max-mana-input').value = maxMana;
-                document.getElementById('short-rest-input').value = shortRestPercent;
-            }
-        }
-
-        // --- Профили ---
-        function updateProfileSelect() {
-            const select = document.getElementById('char-select');
-            select.innerHTML = '';
-            characters.forEach(c => {
-                const opt = document.createElement('option');
-                opt.value = c.id; opt.textContent = c.name;
-                if (c.id === activeCharId) opt.selected = true;
-                select.appendChild(opt);
-            });
-        }
-
-        function switchCharacter() {
-            saveCharacterSettings();
-            activeCharId = document.getElementById('char-select').value;
-            loadCharacterSettings();
-            renderTabs(); renderPlayerCards(); updateUI();
-            localStorage.setItem('dnd_active_char', activeCharId);
-            showToast(`Персонаж: ${characters.find(c=>c.id===activeCharId).name}`, '#4a90e2');
-        }
-
-        function createCharacter() {
-            const name = prompt('Введите имя нового персонажа:');
-            if (name && name.trim()) {
-                const newId = Date.now().toString();
-                characters.push({ id: newId, name: name.trim(), maxMana: 50, currentMana: 50, shortRest: 30, folders: ["Все"] });
-                activeCharId = newId;
-                saveAllData(); updateProfileSelect(); loadCharacterSettings();
-                renderTabs(); renderPlayerCards(); updateUI();
-                showToast('Персонаж создан!', '#4caf50');
-            }
-        }
-
-        function toggleTheme() {
-            document.body.classList.toggle('light-theme');
-            localStorage.setItem('dnd_theme', document.body.classList.contains('light-theme') ? 'light' : 'dark');
-        }
-
-        // --- Вкладки ---
-        function switchTab(tabId, element) {
-            document.querySelectorAll('.main-tab').forEach(t => t.classList.remove('active'));
-            document.querySelectorAll('.page-content').forEach(p => p.classList.remove('active'));
-            element.classList.add('active');
-            document.getElementById('page-' + tabId).classList.add('active');
-            if (tabId === 'database') filterDatabase();
-            if (tabId === 'player') renderPlayerCards();
-        }
-
-        // ================== БАЗА ==================
-        
-        function showQuickTags() {
-            const container = document.getElementById('quick-tags-container');
-            container.classList.add('active');
-            
-            // Собираем все уникальные теги из базы
-            let allTags = new Set();
-            spells.forEach(s => { if(s.tags) s.tags.forEach(t => allTags.add(t)); });
-            
-            container.innerHTML = '';
-            Array.from(allTags).sort().forEach(tag => {
-                const btn = document.createElement('button');
-                btn.className = 'quick-tag-btn';
-                btn.textContent = tag;
-                btn.onmousedown = (e) => { 
-                    e.preventDefault(); // Чтобы не убирался фокус с поиска
-                    addTagToSearch(tag); 
-                };
-                container.appendChild(btn);
-            });
-        }
-
-        // Скрываем панель тегов при клике вне её
-        document.addEventListener('click', (e) => {
-            const container = document.getElementById('quick-tags-container');
-            const searchBar = document.querySelector('.search-bar');
-            if (!searchBar.contains(e.target) && !container.contains(e.target)) {
-                container.classList.remove('active');
-            }
-        });
-
-        function addTagToSearch(tag) {
-            const input = document.getElementById('search-input');
-            let val = input.value.trim();
-            if (val && !val.endsWith(' ')) val += ' ';
-            if (!val.includes(tag)) {
-                input.value = val + tag + ' ';
-            }
-            filterDatabase();
-            input.focus();
-        }
-
-        function filterDatabase() {
-            const query = document.getElementById('search-input').value.toLowerCase().trim();
-            const container = document.getElementById('db-container');
-            container.innerHTML = '';
-
-            const filtered = spells.filter(spell => {
-                if (!query) return true;
-                const text = (spell.name + " " + (spell.eng || "") + " " + (spell.tags || []).join(" ")).toLowerCase();
-                const queryParts = query.split(' ').filter(q => q);
-                return queryParts.every(part => text.includes(part));
-            });
-
-            if (filtered.length === 0) {
-                container.innerHTML = '<p style="text-align:center; width:100%;">Ничего не найдено.</p>';
-                return;
-            }
-
-            filtered.forEach((spell) => {
-                const realIndex = spells.indexOf(spell);
-                const card = document.createElement('div');
-                card.className = 'card';
-                
-                // Теги с обработчиком клика
-                const tagsHtml = (spell.tags || []).map(t => 
-                    `<span class="tag" onclick="event.stopPropagation(); addTagToSearch('${t}')">${t}</span>`
-                ).join('');
-                
-                const cost = MANA_COSTS[spell.level] || 0;
-
-                card.innerHTML = `
-                    <div class="card-header" onclick="toggleCard(this)">
-                        <div>
-                            <div class="card-title">${spell.name} ${spell.eng ? `[${spell.eng}]` : ''}</div>
-                            <div class="card-subtitle">${spell.level === 0 ? 'Заговор' : spell.level + ' уровень'} • Стоимость: ${cost} маны</div>
-                        </div>
-                        <div class="expand-icon">▼</div>
-                    </div>
-                    <div class="card-details">
-                        <div class="info-block">
-                            ${spell.time ? `<div class="info-line"><span class="icon">⏳</span> <span>Время:</span> ${spell.time}</div>` : ''}
-                            ${spell.range ? `<div class="info-line"><span class="icon">📏</span> <span>Дистанция:</span> ${spell.range}</div>` : ''}
-                            ${spell.duration ? `<div class="info-line"><span class="icon">⏱️</span> <span>Длительность:</span> ${spell.duration}</div>` : ''}
-                            ${spell.components ? `<div class="info-line"><span class="icon">🖐️</span> <span>Компоненты:</span> ${spell.components}</div>` : ''}
-                        </div>
-                        <div class="desc-text">${spell.desc}</div>
-                        <div class="tags-container">${tagsHtml}</div>
-                        <button class="btn-add-to-list" onclick="event.stopPropagation(); promptAddToList('${spell.name}')">➕ В список персонажа</button>
-                    </div>
-                `;
-                
-                // Значок карандаша для редактирования
-                const editBtn = document.createElement('button');
-                editBtn.className = 'edit-btn';
-                editBtn.innerHTML = '✏️';
-                editBtn.onclick = (e) => {
-                    e.stopPropagation(); // Чтобы карточка не развернулась
-                    openSpellModal(realIndex);
-                };
-                card.querySelector('.card-header').appendChild(editBtn);
-
-                container.appendChild(card);
-            });
-        }
-
-        function toggleCard(headerElement) {
-            headerElement.parentElement.classList.toggle('expanded');
-        }
-
-        // ================== ДОБАВЛЕНИЕ / РЕДАКТИРОВАНИЕ ==================
-        
-        function openSpellModal(index = -1) {
-            const modal = document.getElementById('modal-add-spell');
-            const title = document.getElementById('modal-title');
-            const editIndexInput = document.getElementById('edit-spell-index');
-            
-            // Очистка полей
-            document.getElementById('add-name').value = '';
-            document.getElementById('add-eng').value = '';
-            document.getElementById('add-level').value = '0';
-            document.getElementById('add-time').value = '';
-            document.getElementById('add-range').value = '';
-            document.getElementById('add-duration').value = '';
-            document.getElementById('add-components').value = '';
-            document.getElementById('add-tags').value = '';
-            document.getElementById('add-desc').value = '';
-
-            if (index >= 0) {
-                // Режим редактирования
-                title.textContent = 'Редактировать заклинание';
-                editIndexInput.value = index;
-                const spell = spells[index];
-                document.getElementById('add-name').value = spell.name;
-                document.getElementById('add-eng').value = spell.eng || '';
-                document.getElementById('add-level').value = spell.level;
-                document.getElementById('add-time').value = spell.time || '';
-                document.getElementById('add-range').value = spell.range || '';
-                document.getElementById('add-duration').value = spell.duration || '';
-                document.getElementById('add-components').value = spell.components || '';
-                document.getElementById('add-tags').value = (spell.tags || []).join(' ');
-                document.getElementById('add-desc').value = spell.desc;
-            } else {
-                // Режим создания
-                title.textContent = 'Новое заклинание';
-                editIndexInput.value = -1;
-            }
-
-            modal.classList.add('active');
-        }
-
-        function saveNewSpell() {
-            const name = document.getElementById('add-name').value.trim();
-            const desc = document.getElementById('add-desc').value.trim();
-            if (!name || !desc) { showToast('Заполните Название и Описание!', '#f44336'); return; }
-
-            let tagsStr = document.getElementById('add-tags').value;
-            let tags = tagsStr.split(' ').map(t => t.trim()).filter(t => t.length > 0).map(t => t.startsWith('#') ? t : '#' + t);
-
-            const spellData = {
-                name: name,
-                eng: document.getElementById('add-eng').value.trim(),
-                level: parseInt(document.getElementById('add-level').value) || 0,
-                time: document.getElementById('add-time').value.trim(),
-                range: document.getElementById('add-range').value.trim(),
-                duration: document.getElementById('add-duration').value.trim(),
-                components: document.getElementById('add-components').value.trim(),
-                desc: desc,
-                tags: tags
-            };
-
-            const editIndex = parseInt(document.getElementById('edit-spell-index').value);
-            
-            if (editIndex >= 0) {
-                // Сохраняем изменения существующего заклинания
-                spells[editIndex] = { ...spells[editIndex], ...spellData };
-                showToast('Заклинание обновлено!', '#4caf50');
-            } else {
-                // Создаем новое
-                spells.push(spellData);
-                showToast('Заклинание добавлено в базу!', '#27ae60');
-            }
-
-            saveAllData();
-            filterDatabase();
-            closeModal('modal-add-spell');
-        }
-
-        // ================== СПИСКИ ПЕРСОНАЖА ==================
-
-        function promptAddToList(spellName) {
-            spellToAddToFolder = spellName;
-            const listContainer = document.getElementById('folder-choose-list');
-            listContainer.innerHTML = '';
-            
-            folders.forEach(folder => {
-                if (folder === "Все") return;
-                const btn = document.createElement('button');
-                btn.className = 'btn-save'; btn.textContent = folder;
-                btn.onclick = () => confirmAddToFolder(folder);
-                listContainer.appendChild(btn);
-            });
-
-            if (listContainer.innerHTML === '') {
-                listContainer.innerHTML = '<p>У вас пока нет созданных списков. Создайте их во вкладке "Мой список".</p>';
-            }
-            document.getElementById('modal-choose-folder').classList.add('active');
-        }
-
-        function confirmAddToFolder(folderName) {
-            const exists = spells.find(s => s.name === spellToAddToFolder && s.folder === folderName && s.owner === activeCharId);
-            if (exists) {
-                showToast('Это заклинание уже есть в списке!', '#f39c12');
-            } else {
-                const baseSpell = spells.find(s => s.name === spellToAddToFolder && !s.folder);
-                if (baseSpell) {
-                    spells.push({ ...baseSpell, folder: folderName, owner: activeCharId });
-                    saveAllData();
-                    showToast('Добавлено в список!', '#4caf50');
+    }
+    if (spellDatabase.length === 0) {
+        const legacy = localStorage.getItem('dnd_spells_v3');
+        if (legacy) {
+            try {
+                const old = JSON.parse(legacy);
+                if (Array.isArray(old)) {
+                    const seen = new Set();
+                    old.forEach(s => {
+                        if (!s.folder) {
+                            if (seen.has(s.name)) return;
+                            seen.add(s.name);
+                            spellDatabase.push({
+                                id: uid(), name: s.name, eng: s.eng || '', level: s.level || 0,
+                                time: s.time || '', range: s.range || '', duration: s.duration || '',
+                                components: s.components || '', desc: s.desc || '',
+                                tags: Array.isArray(s.tags) ? [...s.tags] : []
+                            });
+                        }
+                    });
                 }
-            }
-            closeModal('modal-choose-folder');
+            } catch {}
         }
+    }
+    if (spellDatabase.length === 0) {
+        spellDatabase = [
+            { id: uid(), name: 'Огненный снаряд', eng: 'Fire Bolt', level: 0, time: '1 действие', range: '120 футов', duration: 'Мгновенная', components: 'Вербальный, Соматический', desc: 'Вы бросаете комок огня в существо или объект. При попадании цель получает 1d10 урона Огнём.', tags: ['#урон', '#огонь', '#воплощение'] },
+            { id: uid(), name: 'Исцеление ран', eng: 'Cure Wounds', level: 1, time: '1 действие', range: 'Касание', duration: 'Мгновенная', components: 'Вербальный, Соматический', desc: 'Существо восстанавливает 1d8 + мод. характеристики хитов.', tags: ['#лечение', '#воплощение', '#касание'] }
+        ];
+    }
 
-        function renderTabs() {
-            const container = document.getElementById('tabs-container');
-            container.innerHTML = '';
-            folders.forEach(folder => {
-                const btn = document.createElement('button');
-                btn.className = `tab-btn ${folder === currentFolder ? 'active' : ''}`;
-                btn.textContent = folder;
-                btn.onclick = () => { currentFolder = folder; renderTabs(); renderPlayerCards(); };
-                container.appendChild(btn);
-            });
+    if (localStorage.getItem(STORAGE_KEYS.theme) === 'light') document.body.classList.add('light-theme');
+    loadCharacterSettings();
+}
 
-            const addBtn = document.createElement('button');
-            addBtn.className = 'btn-new-tab'; addBtn.textContent = '+ Новая папка';
-            addBtn.onclick = () => {
-                const name = prompt('Название нового списка:');
-                if (name && name.trim() && !folders.includes(name.trim())) {
-                    folders.push(name.trim());
-                    saveCharacterSettings();
-                    renderTabs();
-                }
-            };
-            container.appendChild(addBtn);
-        }
+function loadCharacterSettings() {
+    const c = characters.find(x => x.id === activeCharId);
+    if (!c) return;
+    maxMana = Math.max(1, parseInt(c.maxMana) || 50);
+    currentMana = c.currentMana !== undefined ? Math.min(maxMana, Math.max(0, parseInt(c.currentMana) || 0)) : maxMana;
+    shortRestPercent = parseInt(c.shortRest) || 30;
+    if (!Array.isArray(c.folders) || c.folders.length === 0) c.folders = ['Все'];
+    document.getElementById('max-mana-input').value = maxMana;
+    document.getElementById('short-rest-input').value = shortRestPercent;
+}
 
-        function renderPlayerCards() {
-            const container = document.getElementById('player-container');
-            container.innerHTML = '';
+/* ============ ПРОФИЛИ ============ */
+function updateProfileSelect() {
+    const select = document.getElementById('char-select');
+    select.innerHTML = '';
+    characters.forEach(c => {
+        const opt = document.createElement('option');
+        opt.value = c.id;
+        opt.textContent = c.name;
+        if (c.id === activeCharId) opt.selected = true;
+        select.appendChild(opt);
+    });
+}
+function switchCharacter(e) {
+    saveCharacterSettings();
+    activeCharId = e.target.value;
+    loadCharacterSettings();
+    updateProfileSelect();
+    renderTabs();
+    renderPlayerCards();
+    updateUI();
+    localStorage.setItem(STORAGE_KEYS.activeChar, activeCharId);
+    const c = characters.find(x => x.id === activeCharId);
+    showToast(`Персонаж: ${c.name}`, '#4a90e2');
+}
+function createCharacter() {
+    const name = prompt('Имя нового персонажа:');
+    if (!name || !name.trim()) return;
+    const newId = uid();
+    characters.push({ id: newId, name: name.trim(), maxMana: 50, currentMana: 50, shortRest: 30, folders: ['Все'] });
+    activeCharId = newId;
+    saveAll();
+    updateProfileSelect();
+    loadCharacterSettings();
+    renderTabs();
+    renderPlayerCards();
+    updateUI();
+    showToast('Персонаж создан!', '#4caf50');
+}
+function deleteCharacter() {
+    if (characters.length <= 1) { showToast('Нельзя удалить последнего персонажа', '#f44336'); return; }
+    const c = characters.find(x => x.id === activeCharId);
+    if (!confirm(`Удалить персонажа "${c.name}"?`)) return;
+    characters = characters.filter(x => x.id !== activeCharId);
+    delete characterSpells[activeCharId];
+    activeCharId = characters[0].id;
+    saveAll();
+    updateProfileSelect();
+    loadCharacterSettings();
+    renderTabs();
+    renderPlayerCards();
+    updateUI();
+    showToast('Персонаж удалён', '#f39c12');
+}
+function toggleTheme() {
+    document.body.classList.toggle('light-theme');
+    localStorage.setItem(STORAGE_KEYS.theme, document.body.classList.contains('light-theme') ? 'light' : 'dark');
+}
 
-            let filtered = spells.filter(s => s.owner === activeCharId && s.folder === currentFolder);
-            if (currentFolder === "Все") filtered = spells.filter(s => !s.folder);
-
-            if (filtered.length === 0) {
-                container.innerHTML = '<p style="text-align:center; width:100%; color:#888;">В этом списке пусто.</p>';
-                return;
-            }
-
-            filtered.forEach((spell) => {
-                const cost = MANA_COSTS[spell.level] || 0;
-                const realIndex = spells.indexOf(spell); 
-
-                const card = document.createElement('div');
-                card.className = 'card';
-                
-                card.innerHTML = `
-                    ${spell.folder ? `<button class="delete-btn" onclick="removeFromFolder(${realIndex})">✕</button>` : ''}
-                    <div class="card-header" style="cursor:default;">
-                        <div>
-                            <div class="card-title">${spell.name}</div>
-                            <div class="card-subtitle">${spell.level === 0 ? 'Заговор' : spell.level + ' ур.'} • ${cost} маны</div>
-                        </div>
-                    </div>
-                    <button class="card-action" data-cost="${cost}" onclick="castSpell(${cost}, '${spell.name}')">
-                        Сотворить (${cost})
-                    </button>
-                `;
-                container.appendChild(card);
-            });
-            updateUI();
-        }
-
-        function removeFromFolder(index) {
-            if(confirm('Убрать из этого списка?')) {
-                spells.splice(index, 1);
-                saveAllData();
+/* ============ ЭКСПОРТ / ИМПОРТ ============ */
+function exportData() {
+    const data = { characters, activeCharId, spellDatabase, characterSpells, version: 4 };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `dnd-spells-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('Экспорт готов', '#4caf50');
+}
+function importData() {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = 'application/json,.json';
+    input.onchange = (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+            try {
+                const data = JSON.parse(ev.target.result);
+                if (!data.spellDatabase || !Array.isArray(data.spellDatabase)) throw new Error('bad format');
+                if (!confirm('Импорт заменит все текущие данные. Продолжить?')) return;
+                characters = data.characters || characters;
+                spellDatabase = data.spellDatabase;
+                characterSpells = data.characterSpells || {};
+                activeCharId = data.activeCharId || characters[0]?.id;
+                if (!characters.find(c => c.id === activeCharId)) activeCharId = characters[0].id;
+                saveAll();
+                updateProfileSelect();
+                loadCharacterSettings();
+                renderTabs();
                 renderPlayerCards();
-            }
-        }
-
-        // ================== ИГРОВАЯ ЛОГИКА ==================
-
-        function updateUI() {
-            document.getElementById('current-mana').textContent = currentMana;
-            document.getElementById('max-mana-display').textContent = maxMana;
-            const percent = Math.min(100, Math.max(0, (currentMana / maxMana) * 100));
-            const bar = document.getElementById('mana-bar');
-            bar.style.width = percent + '%';
-            bar.style.background = percent < 20 ? '#f44336' : '#4a90e2';
-
-            document.querySelectorAll('.card-action').forEach(btn => {
-                const cost = parseInt(btn.dataset.cost);
-                if (currentMana < cost) {
-                    btn.disabled = true; btn.textContent = `Не хватает (${cost})`;
-                } else {
-                    btn.disabled = false; btn.textContent = `Сотворить (${cost})`;
-                }
-            });
-        }
-
-        function castSpell(cost, name) {
-            if (currentMana >= cost) {
-                currentMana -= cost;
-                saveCharacterSettings();
+                filterDatabase();
                 updateUI();
-                showToast(`✨ ${name} (-${cost} маны)`, '#4caf50');
-            } else {
-                showToast(`Недостаточно маны!`, '#f44336');
+                showToast('Импорт успешен', '#4caf50');
+            } catch (err) {
+                showToast('Ошибка импорта: ' + err.message, '#f44336');
+            }
+        };
+        reader.readAsText(file);
+    };
+    input.click();
+}
+
+/* ============ ПЕРЕКЛЮЧЕНИЕ ВКЛАДОК ============ */
+document.querySelectorAll('.main-tab').forEach(t => {
+    t.addEventListener('click', () => {
+        const tabId = t.dataset.tab;
+        document.querySelectorAll('.main-tab').forEach(x => x.classList.remove('active'));
+        document.querySelectorAll('.page-content').forEach(x => x.classList.remove('active'));
+        t.classList.add('active');
+        document.getElementById('page-' + tabId).classList.add('active');
+        if (tabId === 'database') filterDatabase();
+        if (tabId === 'player') renderPlayerCards();
+    });
+});
+
+/* ============ БАЗА ============ */
+
+function renderQuickTags() {
+    const container = document.getElementById('quick-tags-container');
+    const allTags = new Set();
+    spellDatabase.forEach(s => (s.tags || []).forEach(t => allTags.add(t)));
+    container.innerHTML = '';
+    Array.from(allTags).sort().forEach(tag => {
+        const btn = document.createElement('button');
+        btn.className = 'quick-tag-btn';
+        btn.textContent = tag;
+        btn.addEventListener('mousedown', (e) => {
+            e.preventDefault();
+            addTagToSearch(tag);
+        });
+        container.appendChild(btn);
+    });
+}
+function showQuickTags() {
+    renderQuickTags();
+    document.getElementById('quick-tags-container').classList.add('active');
+}
+function addTagToSearch(tag) {
+    const input = document.getElementById('search-input');
+    let val = input.value.trim();
+    if (val && !val.endsWith(' ')) val += ' ';
+    if (!val.includes(tag)) input.value = val + tag + ' ';
+    filterDatabase();
+    input.focus();
+}
+function toggleSort() {
+    sortByLevelAsc = !sortByLevelAsc;
+    document.getElementById('sort-btn').classList.toggle('active', sortByLevelAsc);
+    document.getElementById('sort-btn').title = sortByLevelAsc ? 'Сортировка: по возрастанию уровня' : 'Сортировка: без сортировки';
+    filterDatabase();
+}
+
+const filterDatabaseDebounced = debounce(() => filterDatabase(), 150);
+function filterDatabase() {
+    const query = document.getElementById('search-input').value.toLowerCase().trim();
+    const container = document.getElementById('db-container');
+    container.innerHTML = '';
+
+    let filtered = spellDatabase.filter(spell => {
+        if (!query) return true;
+        const text = (spell.name + ' ' + (spell.eng || '') + ' ' + (spell.tags || []).join(' ')).toLowerCase();
+        return query.split(' ').filter(Boolean).every(part => text.includes(part));
+    });
+
+    if (sortByLevelAsc) {
+        filtered = [...filtered].sort((a, b) => {
+            if (a.level !== b.level) return a.level - b.level;
+            return (a.name || '').localeCompare(b.name || '', 'ru');
+        });
+    }
+
+    if (filtered.length === 0) {
+        container.innerHTML = '<p style="text-align:center; width:100%; color:var(--text-muted);">Ничего не найдено.</p>';
+        return;
+    }
+
+    filtered.forEach(spell => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        const cost = MANA_COSTS[spell.level] ?? 0;
+        const tagsHtml = (spell.tags || []).map(t => 
+            `<span class="tag" data-tag="${escapeHtml(t)}">${escapeHtml(t)}</span>`
+        ).join('');
+
+        card.innerHTML = `
+            <div class="card-header">
+                <div>
+                    <div class="card-title">${escapeHtml(spell.name)} ${spell.eng ? `[${escapeHtml(spell.eng)}]` : ''}</div>
+                    <div class="card-subtitle">${spell.level === 0 ? 'Заговор' : escapeHtml(String(spell.level)) + ' уровень'} • ${cost} маны</div>
+                </div>
+                <div class="expand-icon">▼</div>
+            </div>
+            <div class="card-details">
+                <div class="info-block">
+                    ${spell.time ? `<div class="info-line"><span class="icon">⏳</span><span>Время:</span> ${escapeHtml(spell.time)}</div>` : ''}
+                    ${spell.range ? `<div class="info-line"><span class="icon">📏</span><span>Дистанция:</span> ${escapeHtml(spell.range)}</div>` : ''}
+                    ${spell.duration ? `<div class="info-line"><span class="icon">⏱️</span><span>Длительность:</span> ${escapeHtml(spell.duration)}</div>` : ''}
+                    ${spell.components ? `<div class="info-line"><span class="icon">🖐️</span><span>Компоненты:</span> ${escapeHtml(spell.components)}</div>` : ''}
+                </div>
+                <div class="desc-text">${escapeHtml(spell.desc)}</div>
+                <div class="tags-container">${tagsHtml}</div>
+                <button class="btn-add-to-list" data-add="${escapeHtml(spell.id)}">➕ В список персонажа</button>
+            </div>
+        `;
+
+        card.querySelector('.card-header').addEventListener('click', function() {
+            this.parentElement.classList.toggle('expanded');
+        });
+
+        const editBtn = document.createElement('button');
+        editBtn.className = 'edit-btn';
+        editBtn.textContent = '✏️';
+        editBtn.title = 'Редактировать';
+        editBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openSpellModal(spell.id);
+        });
+        card.querySelector('.card-header').appendChild(editBtn);
+
+        card.querySelectorAll('.tag').forEach(tagEl => {
+            tagEl.addEventListener('click', (e) => {
+                e.stopPropagation();
+                addTagToSearch(tagEl.dataset.tag);
+            });
+        });
+
+        card.querySelector('.btn-add-to-list').addEventListener('click', (e) => {
+            e.stopPropagation();
+            promptAddToList(spell.id);
+        });
+
+        container.appendChild(card);
+    });
+}
+
+document.getElementById('search-input').addEventListener('input', filterDatabaseDebounced);
+document.getElementById('search-input').addEventListener('focus', showQuickTags);
+document.addEventListener('click', (e) => {
+    const container = document.getElementById('quick-tags-container');
+    const searchBar = document.querySelector('.search-bar');
+    if (!searchBar.contains(e.target) && !container.contains(e.target)) {
+        container.classList.remove('active');
+    }
+});
+
+/* ============ МОДАЛКА ЗАКЛИНАНИЯ ============ */
+
+function openSpellModal(spellId = null) {
+    document.getElementById('add-name').value = '';
+    document.getElementById('add-eng').value = '';
+    document.getElementById('add-level').value = '0';
+    document.getElementById('add-time').value = '';
+    document.getElementById('add-range').value = '';
+    document.getElementById('add-duration').value = '';
+    document.getElementById('add-components').value = '';
+    document.getElementById('add-tags').value = '';
+    document.getElementById('add-desc').value = '';
+    document.getElementById('paste-text-input').value = '';
+    document.getElementById('ocr-preview').style.display = 'none';
+    document.getElementById('ocr-preview').src = '';
+    document.getElementById('ocr-progress').classList.remove('active');
+
+    if (spellId) {
+        const spell = spellDatabase.find(s => s.id === spellId);
+        if (!spell) return;
+        document.getElementById('modal-title').textContent = 'Редактировать заклинание';
+        document.getElementById('edit-spell-id').value = spell.id;
+        document.getElementById('add-name').value = spell.name || '';
+        document.getElementById('add-eng').value = spell.eng || '';
+        document.getElementById('add-level').value = spell.level ?? 0;
+        document.getElementById('add-time').value = spell.time || '';
+        document.getElementById('add-range').value = spell.range || '';
+        document.getElementById('add-duration').value = spell.duration || '';
+        document.getElementById('add-components').value = spell.components || '';
+        document.getElementById('add-tags').value = (spell.tags || []).join(' ');
+        document.getElementById('add-desc').value = spell.desc || '';
+    } else {
+        document.getElementById('modal-title').textContent = 'Новое заклинание';
+        document.getElementById('edit-spell-id').value = '';
+    }
+    openModal('modal-add-spell');
+}
+
+function saveNewSpell() {
+    const name = document.getElementById('add-name').value.trim();
+    const desc = document.getElementById('add-desc').value.trim();
+    if (!name || !desc) { showToast('Заполните Название и Описание!', '#f44336'); return; }
+
+    let level = parseInt(document.getElementById('add-level').value);
+    if (isNaN(level) || level < 0) level = 0;
+    if (level > 9) level = 9;
+
+    const tags = document.getElementById('add-tags').value
+        .split(/\s+/).map(t => t.trim()).filter(Boolean)
+        .map(t => t.startsWith('#') ? t : '#' + t);
+
+    const data = {
+        name,
+        eng: document.getElementById('add-eng').value.trim(),
+        level,
+        time: document.getElementById('add-time').value.trim(),
+        range: document.getElementById('add-range').value.trim(),
+        duration: document.getElementById('add-duration').value.trim(),
+        components: document.getElementById('add-components').value.trim(),
+        desc,
+        tags
+    };
+
+    const editId = document.getElementById('edit-spell-id').value;
+    if (editId) {
+        const idx = spellDatabase.findIndex(s => s.id === editId);
+        if (idx >= 0) spellDatabase[idx] = { ...spellDatabase[idx], ...data };
+        showToast('Заклинание обновлено!', '#4caf50');
+    } else {
+        spellDatabase.push({ id: uid(), ...data });
+        showToast('Заклинание добавлено!', '#27ae60');
+    }
+    saveAll();
+    filterDatabase();
+    closeModal('modal-add-spell');
+}
+
+/* ============ ПАРСЕР ВСТАВЛЕННОГО ТЕКСТА ============ */
+
+function clearPasteText() {
+    document.getElementById('paste-text-input').value = '';
+}
+
+function parsePastedText() {
+    const raw = document.getElementById('paste-text-input').value;
+    if (!raw || !raw.trim()) {
+        showToast('Вставьте текст заклинания', '#f39c12');
+        return;
+    }
+    const parsed = parseSpellText(raw);
+    applyParsedSpell(parsed);
+    showToast('Поля заполнены — проверьте и сохраните', '#4caf50');
+}
+
+function parseSpellText(raw) {
+    const text = raw.replace(/\r\n?/g, '\n').trim();
+
+    const fieldKeys = [
+        { re: /^(?:английское\s+название|english\s+name|name\s*\(eng\)|eng(?:lish)?)\s*[:：\-]\s*/i, field: 'eng' },
+        { re: /^(?:название|name)\s*[:：\-]\s*/i, field: 'name' },
+        { re: /^(?:уровень|level)\s*[:：\-]\s*/i, field: 'level' },
+        { re: /^(?:время(?:\s+сотворения)?|casting\s+time|time)\s*[:：\-]\s*/i, field: 'time' },
+        { re: /^(?:дистанция|range)\s*[:：\-]\s*/i, field: 'range' },
+        { re: /^(?:длительность|duration)\s*[:：\-]\s*/i, field: 'duration' },
+        { re: /^(?:компоненты|components)\s*[:：\-]\s*/i, field: 'components' },
+        { re: /^(?:теги|tags)\s*[:：\-]\s*/i, field: 'tags' },
+        { re: /^(?:описание|description|эффект|effect)\s*[:：\-]\s*/i, field: 'desc' }
+    ];
+
+    const result = {
+        name: '', eng: '', level: null, time: '', range: '',
+        duration: '', components: '', tags: '', desc: ''
+    };
+
+    const lines = text.split('\n');
+    const descBuffer = [];
+    let currentField = null;
+    let inDesc = false;
+    let headerConsumed = false;
+
+    for (let k = 0; k < Math.min(3, lines.length); k++) {
+        const m = lines[k].match(/^\s*\d+\.\s*(.+?)(?:\s*\[([^\]]+)\])?\s*$/);
+        if (m) {
+            result.name = m[1].trim();
+            if (m[2]) result.eng = m[2].trim();
+            const numLevel = parseInt(lines[k].match(/^\s*(\d+)\./)?.[1]);
+            if (!isNaN(numLevel) && numLevel >= 0 && numLevel <= 9) {
+                result.level = numLevel;
+            }
+            headerConsumed = true;
+            lines.splice(k, 1);
+            break;
+        }
+    }
+
+    for (let line of lines) {
+        const trimmed = line.trim();
+        if (!trimmed) {
+            if (inDesc) descBuffer.push('');
+            continue;
+        }
+
+        let matched = false;
+        for (const { re, field } of fieldKeys) {
+            if (re.test(trimmed)) {
+                const value = trimmed.replace(re, '').trim();
+                if (inDesc && descBuffer.length) {
+                    result.desc = (result.desc ? result.desc + '\n' : '') + descBuffer.join('\n').trim();
+                    descBuffer.length = 0;
+                }
+                if (field === 'desc') {
+                    inDesc = true;
+                    if (value) descBuffer.push(value);
+                } else {
+                    inDesc = false;
+                    if (field === 'level') {
+                        const lv = parseInt(value.replace(/[^\d]/g, ''));
+                        if (!isNaN(lv)) result.level = Math.min(9, Math.max(0, lv));
+                    } else if (field === 'eng') {
+                        if (!result.eng) result.eng = value;
+                    } else if (field === 'name') {
+                        if (!result.name) result.name = value;
+                    } else if (field === 'tags') {
+                        result.tags = value;
+                    } else {
+                        result[field] = result[field] ? result[field] + ' ' + value : value;
+                    }
+                }
+                currentField = field;
+                matched = true;
+                break;
             }
         }
+        if (matched) continue;
 
-        function shortRest() {
-            const restore = Math.floor(maxMana * (shortRestPercent / 100));
-            currentMana = Math.min(maxMana, currentMana + restore);
-            saveCharacterSettings();
-            updateUI();
-            showToast(`⛺ Короткий отдых: +${restore} маны`, '#f39c12');
+        if (inDesc) {
+            descBuffer.push(trimmed);
+        } else if (currentField && currentField !== 'desc') {
+            if (result[currentField]) result[currentField] += ' ' + trimmed;
+            else result[currentField] = trimmed;
+        } else if (!headerConsumed && !result.name && trimmed.length < 80) {
+            result.name = trimmed;
+            headerConsumed = true;
+        } else {
+            descBuffer.push(trimmed);
+            inDesc = true;
         }
+    }
 
-        function longRest() {
-            currentMana = maxMana;
-            saveCharacterSettings();
-            updateUI();
-            showToast(`🌙 Длинный отдых`, '#27ae60');
-        }
+    if (descBuffer.length) {
+        result.desc = (result.desc ? result.desc + '\n' : '') + descBuffer.join('\n').trim();
+    }
 
-        function openPotionModal() { document.getElementById('modal-potion').classList.add('active'); }
-        function drinkPotion(roll) {
-            const restore = roll * 2;
-            currentMana = Math.min(maxMana, currentMana + restore);
-            saveCharacterSettings();
-            updateUI();
-            closeModal('modal-potion');
-            showToast(`🧪 Зелье: +${restore} маны`, '#8e44ad');
-        }
+    if (result.tags) {
+        result.tags = result.tags.split(/\s+/).filter(Boolean)
+            .map(t => t.startsWith('#') ? t : '#' + t).join(' ');
+    }
 
-        // ================== СЛУЖЕБНЫЕ ==================
-        function closeModal(id) { document.getElementById(id).classList.remove('active'); }
-        function showToast(msg, color = '#333') {
-            const toast = document.getElementById('toast');
-            toast.textContent = msg;
-            toast.style.backgroundColor = color;
-            toast.classList.add('show');
-            setTimeout(() => toast.classList.remove('show'), 2000);
-        }
+    return result;
+}
 
-        document.getElementById('max-mana-input').addEventListener('input', (e) => {
-            let val = parseInt(e.target.value);
-            if (isNaN(val) || val < 1) val = 1;
-            maxMana = val;
-            if (currentMana > maxMana) currentMana = maxMana;
-            saveCharacterSettings(); updateUI();
+function applyParsedSpell(p) {
+    const set = (id, val) => {
+        if (val == null || val === '') return;
+        const el = document.getElementById(id);
+        if (el) el.value = val;
+    };
+    set('add-name', p.name);
+    set('add-eng', p.eng);
+    if (p.level != null) set('add-level', p.level);
+    set('add-time', p.time);
+    set('add-range', p.range);
+    set('add-duration', p.duration);
+    set('add-components', p.components);
+    set('add-tags', p.tags);
+    set('add-desc', p.desc);
+}
+
+/* ============ OCR ============ */
+
+document.getElementById('ocr-file').addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const preview = document.getElementById('ocr-preview');
+    const progress = document.getElementById('ocr-progress');
+    const status = document.getElementById('ocr-status');
+    const fill = document.getElementById('ocr-progress-fill');
+
+    preview.src = URL.createObjectURL(file);
+    preview.style.display = 'block';
+    progress.classList.add('active');
+    status.textContent = 'Инициализация OCR...';
+    fill.style.width = '5%';
+
+    try {
+        const result = await Tesseract.recognize(file, 'eng+rus', {
+            logger: (m) => {
+                if (m.status === 'recognizing text') {
+                    fill.style.width = Math.round(m.progress * 100) + '%';
+                    status.textContent = `Распознавание: ${Math.round(m.progress * 100)}%`;
+                } else if (m.status) {
+                    status.textContent = m.status;
+                }
+            }
         });
+        const text = result.data.text || '';
+        // OCR-текст тоже пропускаем через парсер
+        const parsed = parseSpellText(text);
+        applyParsedSpell(parsed);
+        status.textContent = '✅ Готово! Проверьте поля и сохраните.';
+        showToast('Скриншот распознан', '#4caf50');
+    } catch (err) {
+        console.error(err);
+        status.textContent = '❌ Ошибка OCR: ' + err.message;
+        showToast('Ошибка распознавания', '#f44336');
+    } finally {
+        e.target.value = '';
+    }
+});
 
-        document.getElementById('short-rest-input').addEventListener('change', (e) => {
-            shortRestPercent = parseInt(e.target.value);
-            saveCharacterSettings();
+/* ============ СПИСКИ ПЕРСОНАЖА ============ */
+
+function getCharSpells() {
+    if (!characterSpells[activeCharId]) characterSpells[activeCharId] = [];
+    return characterSpells[activeCharId];
+}
+function getCharFolders() {
+    const c = characters.find(x => x.id === activeCharId);
+    if (!c.folders) c.folders = ['Все'];
+    return c.folders;
+}
+
+function promptAddToList(spellId) {
+    pendingSpellId = spellId;
+    const folders = getCharFolders();
+    const list = document.getElementById('folder-choose-list');
+    list.innerHTML = '';
+    const customFolders = folders.filter(f => f !== 'Все');
+    if (customFolders.length === 0) {
+        list.innerHTML = '<p style="color:var(--text-muted);">Создайте список во вкладке «Мой список» (кнопка «+ Новая папка»).</p>';
+    } else {
+        customFolders.forEach(folder => {
+            const btn = document.createElement('button');
+            btn.className = 'btn-save';
+            btn.textContent = folder;
+            btn.addEventListener('click', () => confirmAddToFolder(folder));
+            list.appendChild(btn);
         });
+    }
+    openModal('modal-choose-folder');
+}
 
-        // Запуск
-        loadData();
-        filterDatabase();
+function confirmAddToFolder(folderName) {
+    if (!pendingSpellId) return;
+    const arr = getCharSpells();
+    const exists = arr.some(x => x.spellId === pendingSpellId && x.folder === folderName);
+    if (exists) {
+        showToast('Уже есть в этом списке!', '#f39c12');
+    } else {
+        arr.push({ id: uid(), spellId: pendingSpellId, folder: folderName });
+        saveAll();
+        showToast('Добавлено в список!', '#4caf50');
+    }
+    pendingSpellId = null;
+    closeModal('modal-choose-folder');
+}
+
+function renderTabs() {
+    const container = document.getElementById('tabs-container');
+    container.innerHTML = '';
+    const folders = getCharFolders();
+    if (!folders.includes('Все')) folders.unshift('Все');
+
+    let currentFolder = container.dataset.current || 'Все';
+    if (!folders.includes(currentFolder)) currentFolder = 'Все';
+    container.dataset.current = currentFolder;
+
+    folders.forEach(folder => {
+        const btn = document.createElement('button');
+        btn.className = `tab-btn ${folder === currentFolder ? 'active' : ''}`;
+        btn.textContent = folder;
+        btn.addEventListener('click', () => {
+            container.dataset.current = folder;
+            renderTabs();
+            renderPlayerCards();
+        });
+        if (folder !== 'Все') {
+            const del = document.createElement('span');
+            del.className = 'tab-del';
+            del.textContent = '✕';
+            del.title = 'Удалить папку';
+            del.addEventListener('click', (e) => {
+                e.stopPropagation();
+                deleteFolder(folder);
+            });
+            btn.appendChild(del);
+        }
+        container.appendChild(btn);
+    });
+
+    const addBtn = document.createElement('button');
+    addBtn.className = 'btn-new-tab';
+    addBtn.textContent = '+ Новая папка';
+    addBtn.addEventListener('click', () => {
+        const name = prompt('Название нового списка:');
+        if (!name || !name.trim()) return;
+        const folders = getCharFolders();
+        if (folders.includes(name.trim())) { showToast('Такая папка уже есть', '#f39c12'); return; }
+        folders.push(name.trim());
+        saveAll();
         renderTabs();
-        renderPlayerCards();
+    });
+    container.appendChild(addBtn);
+}
+
+function deleteFolder(folderName) {
+    if (!confirm(`Удалить папку "${folderName}" и все заклинания в ней?`)) return;
+    const c = characters.find(x => x.id === activeCharId);
+    c.folders = getCharFolders().filter(f => f !== folderName);
+    const arr = getCharSpells().filter(x => x.folder !== folderName);
+    characterSpells[activeCharId] = arr;
+    const container = document.getElementById('tabs-container');
+    if (container.dataset.current === folderName) container.dataset.current = 'Все';
+    saveAll();
+    renderTabs();
+    renderPlayerCards();
+    showToast('Папка удалена', '#f39c12');
+}
+
+function renderPlayerCards() {
+    const container = document.getElementById('player-container');
+    container.innerHTML = '';
+    const currentFolder = document.getElementById('tabs-container').dataset.current || 'Все';
+    const arr = getCharSpells();
+
+    let items = [];
+    if (currentFolder === 'Все') {
+        items = arr.map(x => ({ ...x, _folder: x.folder }));
+    } else {
+        items = arr.filter(x => x.folder === currentFolder).map(x => ({ ...x, _folder: x.folder }));
+    }
+
+    if (items.length === 0) {
+        container.innerHTML = '<p style="text-align:center; width:100%; color:var(--text-muted);">Пусто. Добавьте заклинания из вкладки «Все заклинания».</p>';
+        return;
+    }
+
+    items.forEach(item => {
+        const spell = spellDatabase.find(s => s.id === item.spellId);
+        if (!spell) return;
+        const cost = MANA_COSTS[spell.level] ?? 0;
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `
+            <button class="delete-btn" data-id="${escapeHtml(item.id)}" title="Убрать из списка">✕</button>
+            <div class="card-header" style="cursor:default;">
+                <div>
+                    <div class="card-title">${escapeHtml(spell.name)}</div>
+                    <div class="card-subtitle">${spell.level === 0 ? 'Заговор' : escapeHtml(String(spell.level)) + ' ур.'} • ${cost} маны${currentFolder === 'Все' ? ' • ' + escapeHtml(item._folder) : ''}</div>
+                </div>
+            </div>
+            <button class="card-action" data-cost="${cost}" data-spell-id="${escapeHtml(spell.id)}">Сотворить (${cost})</button>
+        `;
+        card.querySelector('.delete-btn').addEventListener('click', () => removeFromList(item.id));
+        card.querySelector('.card-action').addEventListener('click', () => castSpell(cost, spell.name));
+        container.appendChild(card);
+    });
+    updateUI();
+}
+
+function removeFromList(itemId) {
+    const arr = getCharSpells();
+    const idx = arr.findIndex(x => x.id === itemId);
+    if (idx < 0) return;
+    arr.splice(idx, 1);
+    saveAll();
+    renderPlayerCards();
+    showToast('Убрано из списка', '#f39c12');
+}
+
+/* ============ МАНА ============ */
+
+function updateUI() {
+    document.getElementById('current-mana').textContent = currentMana;
+    document.getElementById('max-mana-display').textContent = maxMana;
+    const percent = Math.min(100, Math.max(0, (currentMana / maxMana) * 100));
+    const bar = document.getElementById('mana-bar');
+    bar.style.width = percent + '%';
+    bar.style.background = percent < 20 ? '#f44336' : '#4a90e2';
+
+    document.querySelectorAll('.card-action').forEach(btn => {
+        const cost = parseInt(btn.dataset.cost);
+        if (currentMana < cost) {
+            btn.disabled = true;
+            btn.textContent = `Не хватает (${cost})`;
+        } else {
+            btn.disabled = false;
+            btn.textContent = `Сотворить (${cost})`;
+        }
+    });
+}
+
+function castSpell(cost, name) {
+    if (currentMana >= cost) {
+        currentMana -= cost;
+        saveCharacterSettings();
         updateUI();
-    </script>
+        showToast(`✨ ${name} (-${cost} маны)`, '#4caf50');
+    } else {
+        showToast('Недостаточно маны!', '#f44336');
+    }
+}
+function shortRest() {
+    const restore = Math.floor(maxMana * (shortRestPercent / 100));
+    currentMana = Math.min(maxMana, currentMana + restore);
+    saveCharacterSettings();
+    updateUI();
+    showToast(`⛺ Короткий отдых: +${restore} маны`, '#f39c12');
+}
+function longRest() {
+    currentMana = maxMana;
+    saveCharacterSettings();
+    updateUI();
+    showToast('🌙 Длинный отдых', '#27ae60');
+}
+function openPotionModal() { openModal('modal-potion'); }
+function drinkPotion(roll) {
+    const restore = roll * 2;
+    currentMana = Math.min(maxMana, currentMana + restore);
+    saveCharacterSettings();
+    updateUI();
+    closeModal('modal-potion');
+    showToast(`🧪 Зелье: +${restore} маны`, '#8e44ad');
+}
+
+/* ============ СОБЫТИЯ ФОРМЫ ============ */
+document.getElementById('max-mana-input').addEventListener('input', (e) => {
+    let val = parseInt(e.target.value);
+    if (isNaN(val) || val < 1) val = 1;
+    maxMana = val;
+    if (currentMana > maxMana) currentMana = maxMana;
+    saveCharacterSettings();
+    updateUI();
+});
+document.getElementById('short-rest-input').addEventListener('change', (e) => {
+    shortRestPercent = parseInt(e.target.value);
+    saveCharacterSettings();
+});
+document.getElementById('char-select').addEventListener('change', switchCharacter);
+
+document.querySelectorAll('.modal-overlay').forEach(m => {
+    m.addEventListener('click', (e) => {
+        if (e.target === m) m.classList.remove('active');
+    });
+});
+
+/* ============ ЗАПУСК ============ */
+loadData();
+updateProfileSelect();
+filterDatabase();
+renderTabs();
+renderPlayerCards();
+updateUI();
+</script>
 </body>
 </html>
