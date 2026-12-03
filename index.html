@@ -62,11 +62,16 @@ button { font-family: inherit; }
     position: sticky; top: 50px; z-index: 100;
     border-bottom: 1px solid var(--border-color);
 }
-.search-bar { display: flex; gap: 8px; align-items: center; max-width: 1200px; margin: 0 auto; position: relative; }
+.search-bar { 
+    display: flex; gap: 8px; align-items: center; 
+    max-width: 1200px; margin: 0 auto; position: relative; 
+    flex-wrap: wrap; /* Позволяет кнопкам переноситься на новую строку */
+}
 .search-bar input {
     flex-grow: 1; padding: 12px; border: 1px solid var(--border-color);
     border-radius: 8px; font-size: 1rem;
     background: var(--bg-color); color: var(--text-main);
+    min-width: 200px; /* Чтобы поле поиска не сжималось слишком сильно */
 }
 .btn-icon {
     padding: 0 14px; height: 44px; border: none; border-radius: 8px;
