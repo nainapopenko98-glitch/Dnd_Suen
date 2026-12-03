@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#16213e">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex">
@@ -29,7 +31,6 @@ body {
 }
 button { font-family: inherit; }
 
-/* Шапка профиля */
 .profile-bar {
     background: var(--panel-bg); padding: 10px 15px;
     display: flex; justify-content: space-between; align-items: center;
@@ -42,7 +43,6 @@ button { font-family: inherit; }
 }
 .theme-toggle { background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--text-main); }
 
-/* Вкладки */
 .main-tabs {
     display: flex; background: var(--panel-bg);
     box-shadow: 0 2px 5px rgba(0,0,0,.2);
@@ -56,13 +56,13 @@ button { font-family: inherit; }
 .page-content { display: none; }
 .page-content.active { display: block; }
 
-/* Поиск */
+/* Панель поиска и фильтров */
 .search-container {
     padding: 10px; background: var(--panel-bg);
     position: sticky; top: 50px; z-index: 100;
     border-bottom: 1px solid var(--border-color);
 }
-.search-bar { display: flex; gap: 8px; align-items: center; max-width: 1200px; margin: 0 auto; }
+.search-bar { display: flex; gap: 8px; align-items: center; max-width: 1200px; margin: 0 auto; position: relative; }
 .search-bar input {
     flex-grow: 1; padding: 12px; border: 1px solid var(--border-color);
     border-radius: 8px; font-size: 1rem;
@@ -70,12 +70,32 @@ button { font-family: inherit; }
 }
 .btn-icon {
     padding: 0 14px; height: 44px; border: none; border-radius: 8px;
-    font-weight: bold; cursor: pointer; font-size: 1.1rem;
+    font-weight: bold; cursor: pointer; font-size: 1rem; min-width: 44px;
     display: inline-flex; align-items: center; justify-content: center;
+    background: var(--btn-bg); color: var(--text-main); transition: all .2s;
 }
+.btn-icon:hover { background: var(--border-color); }
 .btn-add-db { background: var(--success); color: white; }
-.btn-sort { background: var(--btn-bg); color: var(--text-main); }
-.btn-sort.active { background: var(--mana-color); color: white; }
+.btn-add-db:hover { background: #3e8e41; }
+.btn-icon.active { background: var(--mana-color); color: white; }
+
+/* Выпадающий список фильтров */
+.filter-wrapper { position: relative; }
+.filter-dropdown {
+    position: absolute; top: 50px; right: 0; width: 240px;
+    background: var(--card-bg); border: 1px solid var(--border-color);
+    border-radius: 8px; padding: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+    display: none; flex-direction: column; gap: 5px; z-index: 300;
+}
+.filter-dropdown.active { display: flex; }
+.filter-dropdown label {
+    display: flex; align-items: center; gap: 8px; font-size: 0.9rem;
+    cursor: pointer; padding: 4px; border-radius: 4px;
+}
+.filter-dropdown label:hover { background: rgba(255,255,255,0.05); }
+.filter-dropdown input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; }
+.filter-actions { display: flex; gap: 5px; margin-top: 5px; border-top: 1px solid var(--border-color); padding-top: 10px;}
+.filter-actions button { flex: 1; padding: 6px; font-size: 0.8rem; }
 
 .quick-tags {
     display: none; flex-wrap: wrap; gap: 8px; margin-top: 10px;
@@ -97,7 +117,6 @@ button { font-family: inherit; }
     gap: 15px; padding: 15px; max-width: 1200px; margin: 0 auto;
 }
 
-/* Карточка (сжатая) */
 .card {
     background: var(--card-bg); border: 1px solid var(--border-color);
     border-radius: 10px; overflow: hidden; position: relative;
@@ -122,16 +141,12 @@ button { font-family: inherit; }
 .edit-btn:hover { color: var(--mana-color); }
 .expand-icon { color: var(--text-muted); font-size: 1.2rem; }
 
-/* Детали в карточке больше не нужны, они переехали в модалку */
-.card-details { display: none; }
-
 .btn-add-to-list {
     width: 100%; padding: 12px; background: var(--mana-color); color: white;
     border: none; font-weight: bold; cursor: pointer; transition: background .2s;
 }
 .btn-add-to-list:hover { background: #357abd; }
 
-/* Боевой режим (Мана) */
 .header {
     background: var(--panel-bg); padding: 15px; text-align: center;
     border-bottom: 1px solid var(--border-color);
@@ -180,7 +195,6 @@ button { font-family: inherit; }
 }
 .card-action:disabled { background: #555; color: #999; cursor: not-allowed; }
 
-/* Нижняя панель */
 .bottom-panel {
     position: fixed; bottom: 0; left: 0; width: 100%;
     background: var(--panel-bg); border-top: 1px solid var(--border-color);
@@ -193,7 +207,6 @@ button { font-family: inherit; }
     color: var(--text-main); cursor: pointer;
 }
 
-/* Модалки */
 .modal-overlay {
     position: fixed; inset: 0; background: rgba(0,0,0,.8);
     display: none; justify-content: center; align-items: center;
@@ -206,6 +219,7 @@ button { font-family: inherit; }
     border-radius: 10px; padding: 20px; max-height: 92vh;
     overflow-y: auto; border: 1px solid var(--border-color); color: var(--text-main);
     box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+    position: relative;
 }
 .modal h2 { margin-top: 0; font-size: 1.3rem; padding-right: 30px; }
 .close-modal {
@@ -232,7 +246,6 @@ button { font-family: inherit; }
 .btn-save { background: var(--mana-color); color: white; }
 .btn-cancel { background: var(--btn-bg); color: var(--text-main); }
 
-/* Просмотр заклинания (в модалке) */
 .spell-view-desc { margin-bottom: 15px; line-height: 1.6; white-space: pre-wrap; word-break: break-word; font-size: 0.95rem;}
 .info-block { background: var(--info-box); border-radius: 8px; padding: 12px; margin-bottom: 15px; }
 .info-line { display: flex; gap: 8px; margin-bottom: 6px; font-size: .9rem; }
@@ -245,7 +258,6 @@ button { font-family: inherit; }
 }
 .tag:hover { background: var(--tag-color); color: var(--bg-color); }
 
-/* OCR и парсер */
 .ocr-zone {
     border: 2px dashed var(--border-color); border-radius: 8px;
     padding: 15px; text-align: center; margin-bottom: 12px;
@@ -294,7 +306,31 @@ button { font-family: inherit; }
     <div class="search-container">
         <div class="search-bar">
             <input type="text" id="search-input" placeholder="Поиск по названию или #тегам">
-            <button class="btn-icon btn-sort" id="sort-btn" onclick="toggleSort()" title="Сортировать по уровню">🔽</button>
+            
+            <!-- Кнопка сортировки А-Я -->
+            <button class="btn-icon" id="sort-btn" onclick="toggleSort()" title="Сортировать по алфавиту">А-Я</button>
+            
+            <!-- Выпадающий фильтр по уровням -->
+            <div class="filter-wrapper">
+                <button class="btn-icon" id="filter-btn" onclick="toggleLevelFilter(event)" title="Фильтр по уровням">Уровни ▾</button>
+                <div class="filter-dropdown" id="level-dropdown">
+                    <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 5px; padding-left: 4px;">Выберите уровни:</div>
+                    <label><input type="checkbox" value="0" class="level-cb"> Заговоры (0)</label>
+                    <label><input type="checkbox" value="1" class="level-cb"> 1 уровень</label>
+                    <label><input type="checkbox" value="2" class="level-cb"> 2 уровень</label>
+                    <label><input type="checkbox" value="3" class="level-cb"> 3 уровень</label>
+                    <label><input type="checkbox" value="4" class="level-cb"> 4 уровень</label>
+                    <label><input type="checkbox" value="5" class="level-cb"> 5 уровень</label>
+                    <label><input type="checkbox" value="6" class="level-cb"> 6 уровень</label>
+                    <label><input type="checkbox" value="7" class="level-cb"> 7 уровень</label>
+                    <label><input type="checkbox" value="8" class="level-cb"> 8 уровень</label>
+                    <label><input type="checkbox" value="9" class="level-cb"> 9 уровень</label>
+                    <div class="filter-actions">
+                        <button class="btn-cancel" onclick="resetLevels(event)">Сброс</button>
+                    </div>
+                </div>
+            </div>
+
             <button class="btn-icon btn-add-db" onclick="openSpellModal()" title="Новое заклинание">+</button>
         </div>
         <div class="quick-tags" id="quick-tags-container"></div>
@@ -327,14 +363,12 @@ button { font-family: inherit; }
 
 <!-- Модалка ПРОСМОТРА заклинания -->
 <div class="modal-overlay" id="modal-view-spell">
-    <div class="modal" style="position:relative;">
+    <div class="modal">
         <button class="close-modal" onclick="closeModal('modal-view-spell')">✕</button>
         <h2 id="view-name">Название</h2>
         <div class="card-subtitle" id="view-subtitle" style="margin-bottom:15px; font-size:1rem;"></div>
         
-        <div class="info-block" id="view-info-block">
-            <!-- Инфо-строки -->
-        </div>
+        <div class="info-block" id="view-info-block"></div>
         <div class="spell-view-desc" id="view-desc"></div>
         <div class="tags-container" id="view-tags"></div>
         <button class="btn-add-to-list" id="view-add-btn" onclick="addFromViewModal()" style="margin-bottom:10px;"></button>
@@ -355,14 +389,12 @@ button { font-family: inherit; }
                 <button type="button" class="btn-save" style="flex:1; padding:8px;" onclick="parsePastedText()">📋 Заполнить поля</button>
                 <button type="button" class="btn-cancel" style="flex:0 0 auto; padding:8px 14px;" onclick="clearPasteText()" title="Очистить">✕</button>
             </div>
-            <div class="help-text">Ключи: Название, Уровень, Время, Дистанция, Длительность, Компоненты, Теги, Описание. Первая строка «N. Название [Eng]» тоже распознаётся.</div>
         </div>
 
         <div class="form-group">
             <label>📸 Распознать скриншот</label>
             <div class="ocr-zone" id="ocr-zone" onclick="document.getElementById('ocr-file').click()">
-                <div>Нажмите, чтобы загрузить скриншот заклинания</div>
-                <div class="help-text">Поддерживается английский текст (D&D Beyond, Roll20) и частично русский.</div>
+                <div>Нажмите, чтобы загрузить скриншот</div>
                 <div class="ocr-progress" id="ocr-progress">
                     <span id="ocr-status">Обработка...</span>
                     <div class="ocr-progress-bar"><div class="ocr-progress-fill" id="ocr-progress-fill"></div></div>
@@ -458,7 +490,8 @@ const STORAGE_KEYS = {
 let characters = [];
 let activeCharId = null;
 let spellDatabase = [];
-let sortByLevelAsc = false;
+let sortByAlphabet = false; // Новая сортировка
+let selectedLevels = [];    // Выбранные уровни
 let characterSpells = {};
 let maxMana = 50;
 let currentMana = 0;
@@ -620,6 +653,7 @@ document.querySelectorAll('.main-tab').forEach(t => {
     });
 });
 
+/* ============ ФИЛЬТРАЦИЯ И СОРТИРОВКА ============ */
 function renderQuickTags() {
     const container = document.getElementById('quick-tags-container');
     const allTags = new Set();
@@ -640,12 +674,44 @@ function addTagToSearch(tag) {
     if (!val.includes(tag)) input.value = val + tag + ' ';
     filterDatabase(); input.focus();
 }
+
 function toggleSort() {
-    sortByLevelAsc = !sortByLevelAsc;
-    document.getElementById('sort-btn').classList.toggle('active', sortByLevelAsc);
-    document.getElementById('sort-btn').title = sortByLevelAsc ? 'Сортировка: по возрастанию уровня' : 'Сортировка: без сортировки';
+    sortByAlphabet = !sortByAlphabet;
+    document.getElementById('sort-btn').classList.toggle('active', sortByAlphabet);
     filterDatabase();
 }
+
+function toggleLevelFilter(e) {
+    e.stopPropagation();
+    document.getElementById('level-dropdown').classList.toggle('active');
+}
+
+function resetLevels(e) {
+    e.stopPropagation();
+    document.querySelectorAll('.level-cb').forEach(cb => cb.checked = false);
+    selectedLevels = [];
+    document.getElementById('filter-btn').classList.remove('active');
+    filterDatabase();
+}
+
+// Обработка чекбоксов уровней
+document.querySelectorAll('.level-cb').forEach(cb => {
+    cb.addEventListener('change', () => {
+        selectedLevels = Array.from(document.querySelectorAll('.level-cb:checked')).map(c => parseInt(c.value));
+        document.getElementById('filter-btn').classList.toggle('active', selectedLevels.length > 0);
+        filterDatabase();
+    });
+});
+
+// Закрытие выпадающего списка при клике вне его
+document.addEventListener('click', (e) => {
+    const dropdown = document.getElementById('level-dropdown');
+    const btn = document.getElementById('filter-btn');
+    if (!dropdown.contains(e.target) && !btn.contains(e.target)) {
+        dropdown.classList.remove('active');
+    }
+});
+
 
 const filterDatabaseDebounced = debounce(() => filterDatabase(), 150);
 function filterDatabase() {
@@ -653,24 +719,31 @@ function filterDatabase() {
     const container = document.getElementById('db-container');
     container.innerHTML = '';
 
+    // 1. Фильтрация
     let filtered = spellDatabase.filter(spell => {
-        if (!query) return true;
-        const text = (spell.name + ' ' + (spell.eng || '') + ' ' + (spell.tags || []).join(' ')).toLowerCase();
-        return query.split(' ').filter(Boolean).every(part => text.includes(part));
+        // Фильтр по уровням
+        if (selectedLevels.length > 0 && !selectedLevels.includes(spell.level)) return false;
+        
+        // Фильтр по тексту
+        if (query) {
+            const text = (spell.name + ' ' + (spell.eng || '') + ' ' + (spell.tags || []).join(' ')).toLowerCase();
+            if (!query.split(' ').filter(Boolean).every(part => text.includes(part))) return false;
+        }
+        
+        return true;
     });
 
-    if (sortByLevelAsc) {
-        filtered = [...filtered].sort((a, b) => {
-            if (a.level !== b.level) return a.level - b.level;
-            return (a.name || '').localeCompare(b.name || '', 'ru');
-        });
+    // 2. Сортировка
+    if (sortByAlphabet) {
+        filtered = [...filtered].sort((a, b) => (a.name || '').localeCompare(b.name || '', 'ru'));
     }
 
     if (filtered.length === 0) {
-        container.innerHTML = '<p style="text-align:center; width:100%; color:var(--text-muted);">Ничего не найдено.</p>';
+        container.innerHTML = '<p style="text-align:center; width:100%; color:var(--text-muted);">Ничего не найдено по заданным критериям.</p>';
         return;
     }
 
+    // 3. Отрисовка
     filtered.forEach(spell => {
         const card = document.createElement('div');
         card.className = 'card';
@@ -1048,6 +1121,12 @@ document.getElementById('char-select').addEventListener('change', switchCharacte
 document.querySelectorAll('.modal-overlay').forEach(m => {
     m.addEventListener('click', (e) => { if (e.target === m) m.classList.remove('active'); });
 });
+
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js').catch(err => console.log('SW registration failed:', err));
+    });
+}
 
 /* ============ ЗАПУСК ============ */
 loadData(); updateProfileSelect(); filterDatabase(); renderTabs(); renderPlayerCards(); updateUI();
