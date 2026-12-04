@@ -335,23 +335,29 @@ button { font-family: inherit; }
     color: var(--success); margin: 20px 0; min-height: 40px;
 }
 
-/* Таблица оружия */
-.weapon-table { width: 100%; border-collapse: collapse; margin-bottom: 15px; font-size: 0.9rem; }
-.weapon-table th { text-align: left; padding: 8px; border-bottom: 1px solid var(--border-color); color: var(--text-muted); }
-.weapon-table td { padding: 8px; border-bottom: 1px solid var(--border-color); }
-.weapon-table input { width: 100%; padding: 5px; background: var(--bg-color); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 4px; }
-.weapon-actions { display: flex; gap: 5px; justify-content: flex-end; margin-top: 10px; }
+/* --- НОВАЯ СЕТКА ХАРАКТЕРИСТИК --- */
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 15px; }
+.stat-block { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 8px; padding: 12px; }
+.stat-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.stat-title { font-weight: bold; font-size: 1.1rem; color: var(--mana-color); text-transform: uppercase; }
+.stat-inputs { display: flex; gap: 5px; align-items: center; }
+.stat-inputs input { width: 50px; text-align: center; padding: 5px; font-weight: bold; font-size: 1.1rem; background: var(--bg-color); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 4px; }
+.stat-mod { font-size: 0.9rem; color: var(--text-muted); background: var(--bg-color); padding: 2px 6px; border-radius: 4px; font-weight: bold; }
 
-#toast {
-    position: fixed; top: 20%; left: 50%; transform: translateX(-50%);
-    background: rgba(0,0,0,.9); color: white; padding: 12px 24px;
-    border-radius: 20px; opacity: 0; transition: opacity .3s;
-    pointer-events: none; z-index: 2000; text-align: center;
-    border: 1px solid var(--border-color); max-width: 90%;
-}
-#toast.show { opacity: 1; }
-.icon { width: 20px; text-align: center; }
-.help-text { font-size: .75rem; color: var(--text-muted); margin-top: 4px; line-height: 1.4; }
+.skill-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
+.skill-row:last-child { border-bottom: none; }
+.skill-name { font-size: 0.9rem; cursor: pointer; display: flex; align-items: center; gap: 8px; flex-grow: 1; }
+.skill-bonus { font-weight: bold; font-size: 1rem; color: var(--text-main); }
+
+/* Кружочки владения */
+.prof-circle { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--text-muted); cursor: pointer; position: relative; display: inline-flex; align-items: center; justify-content: center; transition: all 0.2s; background: transparent; }
+.prof-circle:hover { border-color: var(--mana-color); }
+.prof-circle.prof { background: var(--mana-color); border-color: var(--mana-color); }
+.prof-circle.expert { background: var(--mana-color); border-color: var(--mana-color); box-shadow: 0 0 0 2px var(--card-bg), 0 0 0 3px var(--mana-color); } /* Имитация ободка */
+
+.saving-throw-row { display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.05); padding: 6px; border-radius: 4px; margin-bottom: 10px; }
+.saving-throw-label { font-weight: bold; font-size: 0.9rem; color: var(--text-muted); }
+
 </style>
 </head>
 <body>
@@ -410,8 +416,8 @@ button { font-family: inherit; }
 <div id="page-player" class="page-content">
     <div class="header">
         <div style="display:flex; justify-content:center; gap:10px; margin-bottom:15px;">
-            <button class="btn-icon" style="width:auto; padding:0 15px; background:var(--mana-color);" onclick="openModal('modal-stats')">📊 Характеристики</button>
-            <button class="btn-icon" style="width:auto; padding:0 15px; background:var(--warning); color:white;" onclick="openModal('modal-weapons')">⚔️ Оружие</button>
+            <button class="btn-icon" style="width:auto; padding:0 15px; background:var(--mana-color);" onclick="openStatsModal()">📊 Характеристики</button>
+            <button class="btn-icon" style="width:auto; padding:0 15px; background:var(--warning); color:white;" onclick="openWeaponsModal()">⚔️ Оружие</button>
         </div>
 
         <div class="stat-row">
@@ -476,19 +482,19 @@ button { font-family: inherit; }
 
 <button class="dice-fab" onclick="openModal('modal-dice')" title="Бросить кубики">🎲</button>
 
-<!-- Модалка ХАРАКТЕРИСТИК -->
+<!-- Модалка ХАРАКТЕРИСТИК (Обновленная) -->
 <div class="modal-overlay" id="modal-stats">
-    <div class="modal">
+    <div class="modal" style="max-width: 800px;">
         <button class="close-modal" onclick="closeModal('modal-stats')">✕</button>
-        <h2>Характеристики</h2>
-        <p class="help-text" style="margin-bottom:15px;">Модификатор считается автоматически: (Значение - 10) / 2 (округление вниз).</p>
+        <h2>Характеристики и Навыки</h2>
+        <p class="help-text" style="margin-bottom:15px;">Клик по кружочку меняет владение: Пусто (0) -> Закрашено (+2) -> Ободок (+4).</p>
         
-        <div id="stats-container" style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+        <div class="stats-grid" id="stats-container">
             <!-- Заполняется через JS -->
         </div>
 
-        <div class="modal-buttons">
-            <button class="btn-save" onclick="saveStats()">Сохранить</button>
+        <div class="modal-buttons" style="position: sticky; bottom: -20px; background: var(--panel-bg); padding: 10px 0; margin-top: 20px; border-top: 1px solid var(--border-color);">
+            <button class="btn-save" onclick="saveStats()">Сохранить изменения</button>
         </div>
     </div>
 </div>
@@ -668,9 +674,9 @@ button { font-family: inherit; }
 
 const MANA_COSTS = { 0: 2, 1: 10, 2: 25, 3: 30, 4: 50, 5: 100, 6: 150, 7: 200, 8: 250, 9: 350 };
 const STORAGE_KEYS = {
-    chars: 'dnd_characters_v6',
-    activeChar: 'dnd_active_char_v6',
-    spells: 'dnd_spells_v6',
+    chars: 'dnd_characters_v7',
+    activeChar: 'dnd_active_char_v7',
+    spells: 'dnd_spells_v7',
     theme: 'dnd_theme'
 };
 
@@ -686,7 +692,9 @@ let maxHp = 100;
 let currentHp = 100;
 let money = { gold: 0, silver: 0, copper: 0 };
 let stats = { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 };
-let weapons = []; // { name, bonus, damage }
+let skills = {}; // { acrobatics: 0, animal: 0, ... }
+let savingThrows = {}; // { str: 0, dex: 0, ... }
+let weapons = []; 
 let shortRestPercent = 30;
 let pendingSpellId = null;
 let currentViewSpellId = null;
@@ -695,6 +703,37 @@ let diceQueue = [];
 const STAT_NAMES = {
     str: 'Сила', dex: 'Ловкость', con: 'Телосложение', 
     int: 'Интеллект', wis: 'Мудрость', cha: 'Харизма'
+};
+
+const SKILLS_LIST = {
+    str: [
+        { id: 'athletics', name: 'Атлетика' }
+    ],
+    dex: [
+        { id: 'acrobatics', name: 'Акробатика' },
+        { id: 'sleight_of_hand', name: 'Ловкость рук' },
+        { id: 'stealth', name: 'Скрытность' }
+    ],
+    int: [
+        { id: 'arcana', name: 'Магия' },
+        { id: 'history', name: 'История' },
+        { id: 'investigation', name: 'Анализ' },
+        { id: 'nature', name: 'Природа' },
+        { id: 'religion', name: 'Религия' }
+    ],
+    wis: [
+        { id: 'animal_handling', name: 'Уход за животными' },
+        { id: 'insight', name: 'Проницательность' },
+        { id: 'medicine', name: 'Медицина' },
+        { id: 'perception', name: 'Восприятие' },
+        { id: 'survival', name: 'Выживание' }
+    ],
+    cha: [
+        { id: 'deception', name: 'Обман' },
+        { id: 'intimidation', name: 'Запугивание' },
+        { id: 'performance', name: 'Выступление' },
+        { id: 'persuasion', name: 'Убеждение' }
+    ]
 };
 
 function escapeHtml(str) {
@@ -737,6 +776,8 @@ function saveCharacterSettings() {
     c.maxMana = maxMana; c.currentMana = currentMana; c.shortRest = shortRestPercent;
     c.maxHp = maxHp; c.currentHp = currentHp; c.money = { ...money };
     c.stats = { ...stats };
+    c.skills = { ...skills };
+    c.savingThrows = { ...savingThrows };
     c.weapons = JSON.parse(JSON.stringify(weapons));
     c.folders = c.folders || ['Все'];
     saveAll();
@@ -748,7 +789,7 @@ function loadData() {
         try { characters = JSON.parse(savedChars) || []; } catch { characters = []; }
     }
     if (!Array.isArray(characters) || characters.length === 0) {
-        characters = [{ id: uid(), name: 'Мой Персонаж', maxMana: 50, currentMana: 50, maxHp: 100, currentHp: 100, money: { gold: 0, silver: 0, copper: 0 }, stats: { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 }, weapons: [], shortRest: 30, folders: ['Все'] }];
+        characters = [{ id: uid(), name: 'Мой Персонаж', maxMana: 50, currentMana: 50, maxHp: 100, currentHp: 100, money: { gold: 0, silver: 0, copper: 0 }, stats: { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 }, skills: {}, savingThrows: {}, weapons: [], shortRest: 30, folders: ['Все'] }];
     }
     activeCharId = localStorage.getItem(STORAGE_KEYS.activeChar) || characters[0].id;
     if (!characters.find(c => c.id === activeCharId)) activeCharId = characters[0].id;
@@ -780,6 +821,14 @@ function loadCharacterSettings() {
     currentHp = c.currentHp !== undefined ? Math.min(maxHp, Math.max(0, parseInt(c.currentHp) || 0)) : maxHp;
     money = c.money || { gold: 0, silver: 0, copper: 0 };
     stats = c.stats || { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 };
+    
+    // Восстановление навыков (если их нет, создаем пустые)
+    skills = c.skills || {};
+    savingThrows = c.savingThrows || {};
+    
+    Object.values(SKILLS_LIST).flat().forEach(s => { if(skills[s.id] === undefined) skills[s.id] = 0; });
+    Object.keys(STAT_NAMES).forEach(k => { if(savingThrows[k] === undefined) savingThrows[k] = 0; });
+
     weapons = c.weapons ? JSON.parse(JSON.stringify(c.weapons)) : [];
     shortRestPercent = parseInt(c.shortRest) || 30;
     if (!Array.isArray(c.folders) || c.folders.length === 0) c.folders = ['Все'];
@@ -810,7 +859,7 @@ function createCharacter() {
     const name = prompt('Имя нового персонажа:');
     if (!name || !name.trim()) return;
     const newId = uid();
-    characters.push({ id: newId, name: name.trim(), maxMana: 50, currentMana: 50, maxHp: 100, currentHp: 100, money: { gold: 0, silver: 0, copper: 0 }, stats: { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 }, weapons: [], shortRest: 30, folders: ['Все'] });
+    characters.push({ id: newId, name: name.trim(), maxMana: 50, currentMana: 50, maxHp: 100, currentHp: 100, money: { gold: 0, silver: 0, copper: 0 }, stats: { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 }, skills: {}, savingThrows: {}, weapons: [], shortRest: 30, folders: ['Все'] });
     activeCharId = newId; saveAll(); updateProfileSelect(); loadCharacterSettings(); renderTabs(); renderPlayerCards(); updateUI();
     showToast('Персонаж создан!', '#4caf50');
 }
@@ -830,7 +879,7 @@ function toggleTheme() {
 
 /* ============ ЭКСПОРТ / ИМПОРТ ============ */
 function exportData() {
-    const data = { characters, activeCharId, spellDatabase, characterSpells, version: 6 };
+    const data = { characters, activeCharId, spellDatabase, characterSpells, version: 7 };
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a'); a.href = url; a.download = `dnd-spells-backup-${new Date().toISOString().slice(0, 10)}.json`; a.click();
@@ -868,39 +917,145 @@ document.querySelectorAll('.main-tab').forEach(t => {
     });
 });
 
-/* ============ ХАРАКТЕРИСТИКИ И ОРУЖИЕ ============ */
+/* ============ ХАРАКТЕРИСТИКИ И НАВЫКИ ============ */
 function openStatsModal() {
     const container = document.getElementById('stats-container');
     container.innerHTML = '';
+
     Object.keys(STAT_NAMES).forEach(key => {
-        const mod = getModifier(stats[key]);
-        const modStr = mod >= 0 ? `+${mod}` : mod;
-        container.innerHTML += `
-            <div class="stat-box" style="background:var(--bg-color); padding:10px; border-radius:8px; text-align:center;">
-                <div style="font-weight:bold; margin-bottom:5px;">${STAT_NAMES[key]}</div>
-                <input type="number" id="stat-${key}" value="${stats[key]}" style="width:60px; padding:5px; text-align:center; margin-bottom:5px; background:var(--panel-bg); color:var(--text-main); border:1px solid var(--border-color); border-radius:4px;" oninput="updateStatMod('${key}')">
-                <div style="font-size:0.9rem; color:var(--text-muted);">Мод: <span id="mod-${key}" style="color:var(--mana-color); font-weight:bold;">${modStr}</span></div>
+        const baseMod = getModifier(stats[key]);
+        const statModStr = baseMod >= 0 ? `+${baseMod}` : baseMod;
+        
+        // Блок спасброска
+        const saveState = savingThrows[key] || 0;
+        const saveBonus = baseMod + (saveState === 1 ? 2 : saveState === 2 ? 4 : 0);
+        const saveStr = saveBonus >= 0 ? `+${saveBonus}` : saveBonus;
+        
+        let skillsHtml = '';
+        const skillsForStat = SKILLS_LIST[key] || [];
+        
+        // Сортировка навыков по алфавиту
+        skillsForStat.sort((a, b) => a.name.localeCompare(b.name)).forEach(skill => {
+            const skillState = skills[skill.id] || 0;
+            const skillBonus = baseMod + (skillState === 1 ? 2 : skillState === 2 ? 4 : 0);
+            const skillStr = skillBonus >= 0 ? `+${skillBonus}` : skillBonus;
+            
+            const profClass = skillState === 1 ? 'prof' : skillState === 2 ? 'expert' : '';
+            
+            skillsHtml += `
+                <div class="skill-row">
+                    <div class="skill-name" onclick="toggleSkill('${skill.id}')">
+                        <div class="prof-circle ${profClass}" id="circle-skill-${skill.id}"></div>
+                        ${skill.name}
+                    </div>
+                    <div class="skill-bonus" id="bonus-skill-${skill.id}">${skillStr}</div>
+                </div>
+            `;
+        });
+
+        const saveProfClass = saveState === 1 ? 'prof' : saveState === 2 ? 'expert' : '';
+
+        const block = document.createElement('div');
+        block.className = 'stat-block';
+        block.innerHTML = `
+            <div class="stat-header">
+                <div class="stat-title">${STAT_NAMES[key]}</div>
+                <div class="stat-inputs">
+                    <input type="number" id="stat-${key}" value="${stats[key]}" oninput="updateStat('${key}')" title="Значение характеристики">
+                    <div class="stat-mod" id="mod-${key}">${statModStr}</div>
+                </div>
+            </div>
+            
+            <div class="saving-throw-row">
+                <div class="saving-throw-label" onclick="toggleSave('${key}')" style="cursor:pointer; display:flex; align-items:center; gap:8px;">
+                    <div class="prof-circle ${saveProfClass}" id="circle-save-${key}"></div>
+                    Спасбросок
+                </div>
+                <div class="skill-bonus" id="bonus-save-${key}">${saveStr}</div>
+            </div>
+            
+            <div class="skills-list">
+                ${skillsHtml}
             </div>
         `;
+        container.appendChild(block);
     });
+    
     openModal('modal-stats');
 }
 
-function updateStatMod(key) {
-    const val = parseInt(document.getElementById(`stat-${key}`).value) || 10;
-    const mod = getModifier(val);
-    document.getElementById(`mod-${key}`).textContent = mod >= 0 ? `+${mod}` : mod;
+// Переключение владения навыком (0 -> 1 -> 2 -> 0)
+function toggleSkill(skillId) {
+    skills[skillId] = ((skills[skillId] || 0) + 1) % 3;
+    updateSkillUI(skillId);
+}
+
+// Переключение владения спасброском (0 -> 1 -> 2 -> 0)
+function toggleSave(statKey) {
+    savingThrows[statKey] = ((savingThrows[statKey] || 0) + 1) % 3;
+    updateSkillUI(statKey, true);
+}
+
+function updateStat(key) {
+    let val = parseInt(document.getElementById(`stat-${key}`).value) || 10;
+    if (val < 1) val = 1;
+    if (val > 30) val = 30;
+    stats[key] = val;
+    
+    const baseMod = getModifier(val);
+    document.getElementById(`mod-${key}`).textContent = baseMod >= 0 ? `+${baseMod}` : baseMod;
+    
+    // Обновляем спасбросок
+    updateSkillUI(key, true);
+    
+    // Обновляем навыки этой характеристики
+    (SKILLS_LIST[key] || []).forEach(s => updateSkillUI(s.id));
+}
+
+// Обновление UI для конкретного навыка или спасброска
+function updateSkillUI(id, isSave = false) {
+    let statKey, elementId;
+    
+    if (isSave) {
+        statKey = id;
+        elementId = `save-${id}`;
+    } else {
+        // Ищем навык в списке
+        for (const key in SKILLS_LIST) {
+            if (SKILLS_LIST[key].some(s => s.id === id)) {
+                statKey = key;
+                break;
+            }
+        }
+        elementId = `skill-${id}`;
+    }
+    
+    if (!statKey) return;
+    
+    const baseMod = getModifier(stats[statKey]);
+    const state = isSave ? (savingThrows[id] || 0) : (skills[id] || 0);
+    const bonus = baseMod + (state === 1 ? 2 : state === 2 ? 4 : 0);
+    const str = bonus >= 0 ? `+${bonus}` : bonus;
+    
+    const circle = document.getElementById(`circle-${elementId}`);
+    const bonusEl = document.getElementById(`bonus-${elementId}`);
+    
+    if (circle) {
+        circle.className = `prof-circle ${state === 1 ? 'prof' : state === 2 ? 'expert' : ''}`;
+    }
+    if (bonusEl) {
+        bonusEl.textContent = str;
+    }
 }
 
 function saveStats() {
-    Object.keys(STAT_NAMES).forEach(key => {
-        stats[key] = parseInt(document.getElementById(`stat-${key}`).value) || 10;
-    });
+    // Значения уже сохранены в объект `stats` при вводе, просто сохраняем в персонажа
     saveCharacterSettings();
     closeModal('modal-stats');
     showToast('Характеристики сохранены', '#4caf50');
 }
 
+/* ============ ОРУЖИЕ ============ */
 function openWeaponsModal() {
     renderWeaponList();
     openModal('modal-weapons');
