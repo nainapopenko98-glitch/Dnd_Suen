@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dnd-spells-v1';
+const CACHE_NAME = 'dnd-spells-v2';
 const ASSETS = [
   './',
   './index.html',
