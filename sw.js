@@ -1,20 +1,46 @@
-const CACHE_NAME = 'dnd-spells-v2';
+const CACHE_NAME = 'dnd-spells-v9';
 const ASSETS = [
   './',
   './index.html',
+  './manifest.json',
   'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js'
 ];
 
+// Установка: кэшируем файлы
 self.addEventListener('install', (e) => {
+  self.skipWaiting(); // Принудительно активируем новый Service Worker
   e.waitUntil(
     caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
   );
 });
 
+// Активация: удаляем старые кэши
+self.addEventListener('activate', (e) => {
+  e.waitUntil(
+    caches.keys().then((keys) => {
+      return Promise.all(
+        keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key))
+      );
+    })
+  );
+  self.clients.claim(); // Берем контроль над страницей сразу
+});
+
+// Стратегия "Сначала сеть, потом кэш" (Network First)
 self.addEventListener('fetch', (e) => {
   e.respondWith(
-    caches.match(e.request).then((response) => {
-      return response || fetch(e.request);
-    })
+    fetch(e.request)
+      .then((response) => {
+        // Если сеть есть, обновляем кэш свежей версией
+        const responseClone = response.clone();
+        caches.open(CACHE_NAME).then((cache) => {
+          cache.put(e.request, responseClone);
+        });
+        return response;
+      })
+      .catch(() => {
+        // Если сети нет, отдаем из кэша
+        return caches.match(e.request);
+      })
   );
 });
