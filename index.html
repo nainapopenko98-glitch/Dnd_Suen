@@ -397,6 +397,13 @@ button { font-family: inherit; }
 .team-money { display: flex; gap: 10px; font-size: 0.85rem; font-weight: bold; justify-content: flex-end; }
 .team-money span { display: flex; align-items: center; gap: 4px; }
 
+/* Табы в модалке Характеристик */
+.stat-modal-tabs { display: flex; gap: 5px; margin-bottom: 15px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px; overflow-x: auto; }
+.stat-modal-tab { padding: 8px 15px; border-radius: 8px; background: var(--btn-bg); color: var(--text-main); border: 1px solid var(--border-color); cursor: pointer; font-weight: bold; font-size: 0.9rem; white-space: nowrap; }
+.stat-modal-tab.active { background: var(--mana-color); color: white; border-color: var(--mana-color); }
+.stat-tab-content { display: none; }
+.stat-tab-content.active { display: block; }
+
 #toast {
     position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
     background: rgba(0,0,0,.9); color: white; padding: 12px 24px;
@@ -553,14 +560,36 @@ button { font-family: inherit; }
     </div>
 </div>
 
-<!-- Модалка ХАРАКТЕРИСТИК -->
+<!-- Модалка ХАРАКТЕРИСТИК (С ВКЛАДКАМИ) -->
 <div class="modal-overlay" id="modal-stats">
     <div class="modal" style="max-width: 800px;">
         <button class="close-modal" onclick="closeModal('modal-stats')">✕</button>
-        <h2>Характеристики и Навыки</h2>
-        <p class="help-text" style="margin-bottom:15px;">Клик по кружочку меняет владение: Пусто (0) -> Закрашено (+2) -> Ободок (+4).</p>
+        <h2>Данные персонажа</h2>
         
-        <div class="stats-grid" id="stats-container"></div>
+        <div class="stat-modal-tabs">
+            <div class="stat-modal-tab active" onclick="switchStatTab('tab-stats', this)">📊 Характеристики</div>
+            <div class="stat-modal-tab" onclick="switchStatTab('tab-proficiencies', this)">📜 Владения</div>
+            <div class="stat-modal-tab" onclick="switchStatTab('tab-features', this)">✨ Способности</div>
+        </div>
+
+        <div id="tab-stats" class="stat-tab-content active">
+            <p class="help-text" style="margin-bottom:15px;">Клик по кружочку меняет владение: Пусто (0) -> Закрашено (+2) -> Ободок (+4).</p>
+            <div class="stats-grid" id="stats-container"></div>
+        </div>
+
+        <div id="tab-proficiencies" class="stat-tab-content">
+            <div class="form-group">
+                <label>Владения (языки, инструменты, доспехи, оружие)</label>
+                <textarea id="proficiencies-text" style="min-height: 300px; font-size: 1rem;" placeholder="Например:&#10;- Языки: Общий, Эльфийский&#10;- Инструменты: Воровские инструменты&#10;- Доспехи: Легкие, Средние"></textarea>
+            </div>
+        </div>
+
+        <div id="tab-features" class="stat-tab-content">
+            <div class="form-group">
+                <label>Способности и черты (классовые, расовые, черты)</label>
+                <textarea id="features-text" style="min-height: 300px; font-size: 1rem;" placeholder="Например:&#10;Тёмное зрение (60 футов)&#10;Сопротивление урону огнём&#10;Дополнительная атака"></textarea>
+            </div>
+        </div>
 
         <div class="modal-buttons" style="position: sticky; bottom: -20px; background: var(--panel-bg); padding: 10px 0; margin-top: 20px; border-top: 1px solid var(--border-color);">
             <button class="btn-save" onclick="saveStats()">Сохранить изменения</button>
@@ -742,9 +771,9 @@ button { font-family: inherit; }
 
 const MANA_COSTS = { 0: 2, 1: 10, 2: 25, 3: 30, 4: 50, 5: 100, 6: 150, 7: 200, 8: 250, 9: 350 };
 const STORAGE_KEYS = {
-    chars: 'dnd_characters_v8',
-    activeChar: 'dnd_active_char_v8',
-    spells: 'dnd_spells_v8',
+    chars: 'dnd_characters_v9',
+    activeChar: 'dnd_active_char_v9',
+    spells: 'dnd_spells_v9',
     theme: 'dnd_theme'
 };
 
@@ -762,6 +791,8 @@ let money = { gold: 0, silver: 0, copper: 0 };
 let stats = { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 };
 let skills = {}; 
 let savingThrows = {}; 
+let proficienciesText = '';
+let featuresText = '';
 let weapons = []; 
 let shortRestPercent = 30;
 let pendingSpellId = null;
@@ -844,6 +875,8 @@ function saveCharacterSettings() {
     c.stats = { ...stats };
     c.skills = { ...skills };
     c.savingThrows = { ...savingThrows };
+    c.proficiencies = proficienciesText;
+    c.features = featuresText;
     c.weapons = JSON.parse(JSON.stringify(weapons));
     c.folders = c.folders || ['Все'];
     saveAll();
@@ -855,7 +888,7 @@ function loadData() {
         try { characters = JSON.parse(savedChars) || []; } catch { characters = []; }
     }
     if (!Array.isArray(characters) || characters.length === 0) {
-        characters = [{ id: uid(), name: 'Мой Персонаж', maxMana: 50, currentMana: 50, maxHp: 100, currentHp: 100, money: { gold: 0, silver: 0, copper: 0 }, stats: { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 }, skills: {}, savingThrows: {}, weapons: [], shortRest: 30, folders: ['Все'] }];
+        characters = [{ id: uid(), name: 'Мой Персонаж', maxMana: 50, currentMana: 50, maxHp: 100, currentHp: 100, money: { gold: 0, silver: 0, copper: 0 }, stats: { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 }, skills: {}, savingThrows: {}, proficiencies: '', features: '', weapons: [], shortRest: 30, folders: ['Все'] }];
     }
     activeCharId = localStorage.getItem(STORAGE_KEYS.activeChar) || characters[0].id;
     if (!characters.find(c => c.id === activeCharId)) activeCharId = characters[0].id;
@@ -890,6 +923,8 @@ function loadCharacterSettings() {
     
     skills = c.skills || {};
     savingThrows = c.savingThrows || {};
+    proficienciesText = c.proficiencies || '';
+    featuresText = c.features || '';
     
     Object.values(SKILLS_LIST).flat().forEach(s => { if(skills[s.id] === undefined) skills[s.id] = 0; });
     Object.keys(STAT_NAMES).forEach(k => { if(savingThrows[k] === undefined) savingThrows[k] = 0; });
@@ -926,7 +961,7 @@ function createCharacter() {
     const name = prompt('Имя нового персонажа:');
     if (!name || !name.trim()) return;
     const newId = uid();
-    characters.push({ id: newId, name: name.trim(), maxMana: 50, currentMana: 50, maxHp: 100, currentHp: 100, money: { gold: 0, silver: 0, copper: 0 }, stats: { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 }, skills: {}, savingThrows: {}, weapons: [], shortRest: 30, folders: ['Все'] });
+    characters.push({ id: newId, name: name.trim(), maxMana: 50, currentMana: 50, maxHp: 100, currentHp: 100, money: { gold: 0, silver: 0, copper: 0 }, stats: { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 }, skills: {}, savingThrows: {}, proficiencies: '', features: '', weapons: [], shortRest: 30, folders: ['Все'] });
     activeCharId = newId; saveAll(); updateProfileSelect(); loadCharacterSettings(); renderTabs(); renderPlayerCards(); updateUI(); renderTeam();
     showToast('Персонаж создан!', '#4caf50');
     closeModal('modal-char-settings');
@@ -998,6 +1033,13 @@ function renderTeam() {
 }
 
 /* ============ НАВЫКИ И ХАРАКТЕРИСТИКИ ============ */
+function switchStatTab(tabId, btn) {
+    document.querySelectorAll('.stat-tab-content').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.stat-modal-tab').forEach(el => el.classList.remove('active'));
+    document.getElementById(tabId).classList.add('active');
+    btn.classList.add('active');
+}
+
 function openStatsModal() {
     const container = document.getElementById('stats-container');
     container.innerHTML = '';
@@ -1058,7 +1100,16 @@ function openStatsModal() {
         `;
         container.appendChild(block);
     });
-    
+
+    document.getElementById('proficiencies-text').value = proficienciesText;
+    document.getElementById('features-text').value = featuresText;
+
+    // Сброс табов на первый
+    document.querySelectorAll('.stat-tab-content').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.stat-modal-tab').forEach(el => el.classList.remove('active'));
+    document.getElementById('tab-stats').classList.add('active');
+    document.querySelector('.stat-modal-tab').classList.add('active');
+
     openModal('modal-stats');
 }
 
@@ -1116,10 +1167,12 @@ function updateSkillUI(id, isSave = false) {
 }
 
 function saveStats() {
+    proficienciesText = document.getElementById('proficiencies-text').value;
+    featuresText = document.getElementById('features-text').value;
     saveCharacterSettings();
     closeModal('modal-stats');
     renderTeam();
-    showToast('Характеристики сохранены', '#4caf50');
+    showToast('Данные сохранены', '#4caf50');
 }
 
 /* ============ ОРУЖИЕ ============ */
