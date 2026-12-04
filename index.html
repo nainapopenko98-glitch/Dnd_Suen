@@ -42,6 +42,7 @@ button { font-family: inherit; }
 .profile-select {
     background: var(--bg-color); color: var(--text-main);
     border: 1px solid var(--border-color); padding: 5px; border-radius: 5px;
+    max-width: 150px;
 }
 .theme-toggle { background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--text-main); }
 
@@ -51,13 +52,15 @@ button { font-family: inherit; }
     position: sticky; top: 0; z-index: 200;
 }
 .main-tab {
-    flex: 1; padding: 15px; text-align: center; font-weight: bold;
+    flex: 1; padding: 15px 5px; text-align: center; font-weight: bold;
     cursor: pointer; border-bottom: 3px solid transparent; color: var(--text-muted);
+    font-size: 0.9rem;
 }
 .main-tab.active { border-bottom-color: var(--mana-color); color: var(--mana-color); }
 .page-content { display: none; }
 .page-content.active { display: block; }
 
+/* Поиск */
 .search-container {
     padding: 10px; background: var(--panel-bg);
     position: sticky; top: 50px; z-index: 100;
@@ -155,6 +158,7 @@ button { font-family: inherit; }
 }
 .btn-add-to-list:hover { background: #357abd; }
 
+/* Боевой режим (Мана, ХП, Кошелек) */
 .header {
     background: var(--panel-bg); padding: 15px; text-align: center;
     border-bottom: 1px solid var(--border-color);
@@ -235,6 +239,7 @@ button { font-family: inherit; }
     color: var(--text-main); cursor: pointer;
 }
 
+/* Плавающая кнопка кубиков */
 .dice-fab {
     position: fixed; bottom: 80px; right: 20px;
     width: 60px; height: 60px; border-radius: 50%;
@@ -246,6 +251,7 @@ button { font-family: inherit; }
 }
 .dice-fab:hover { transform: scale(1.1); }
 
+/* Модалки */
 .modal-overlay {
     position: fixed; inset: 0; background: rgba(0,0,0,.8);
     display: none; justify-content: center; align-items: center;
@@ -309,6 +315,7 @@ button { font-family: inherit; }
 .ocr-progress-bar { height: 6px; background: var(--bg-color); border-radius: 3px; overflow: hidden; margin-top: 5px; }
 .ocr-progress-fill { height: 100%; background: var(--mana-color); width: 0%; transition: width .2s; }
 
+/* Кубики */
 .dice-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 15px; }
 .dice-btn {
     background: var(--btn-bg); color: var(--text-main); border: 2px solid var(--border-color);
@@ -335,7 +342,7 @@ button { font-family: inherit; }
     color: var(--success); margin: 20px 0; min-height: 40px;
 }
 
-/* --- НОВАЯ СЕТКА ХАРАКТЕРИСТИК --- */
+/* Характеристики */
 .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 15px; }
 .stat-block { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 8px; padding: 12px; }
 .stat-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
@@ -349,16 +356,15 @@ button { font-family: inherit; }
 .skill-name { font-size: 0.9rem; cursor: pointer; display: flex; align-items: center; gap: 8px; flex-grow: 1; }
 .skill-bonus { font-weight: bold; font-size: 1rem; color: var(--text-main); }
 
-/* Кружочки владения */
 .prof-circle { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--text-muted); cursor: pointer; position: relative; display: inline-flex; align-items: center; justify-content: center; transition: all 0.2s; background: transparent; }
 .prof-circle:hover { border-color: var(--mana-color); }
 .prof-circle.prof { background: var(--mana-color); border-color: var(--mana-color); }
-.prof-circle.expert { background: var(--mana-color); border-color: var(--mana-color); box-shadow: 0 0 0 2px var(--card-bg), 0 0 0 3px var(--mana-color); } /* Имитация ободка */
+.prof-circle.expert { background: var(--mana-color); border-color: var(--mana-color); box-shadow: 0 0 0 2px var(--card-bg), 0 0 0 3px var(--mana-color); }
 
 .saving-throw-row { display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.05); padding: 6px; border-radius: 4px; margin-bottom: 10px; }
 .saving-throw-label { font-weight: bold; font-size: 0.9rem; color: var(--text-muted); }
 
-/* Таблица оружия */
+/* Оружие */
 .weapon-table { width: 100%; border-collapse: collapse; margin-bottom: 15px; font-size: 0.9rem; }
 .weapon-table th { text-align: left; padding: 8px; border-bottom: 1px solid var(--border-color); color: var(--text-muted); }
 .weapon-table td { padding: 8px; border-bottom: 1px solid var(--border-color); }
@@ -367,6 +373,29 @@ button { font-family: inherit; }
 .weapon-roll-btn { background: var(--mana-color); color: white; border: none; padding: 6px 10px; border-radius: 4px; font-size: 0.8rem; cursor: pointer; margin-right: 5px; }
 .weapon-roll-btn.dmg { background: var(--danger); }
 .weapon-roll-btn:hover { opacity: 0.8; }
+
+/* Команда (Группа) */
+.team-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 15px; padding: 15px; max-width: 1200px; margin: 0 auto;
+}
+.team-card {
+    background: var(--card-bg); border: 1px solid var(--border-color);
+    border-radius: 10px; padding: 15px; position: relative;
+    cursor: pointer; transition: transform .2s, border-color .2s;
+    display: flex; flex-direction: column; gap: 10px;
+}
+.team-card:hover { transform: translateY(-2px); border-color: var(--mana-color); }
+.team-card.active-char { border: 2px solid var(--mana-color); background: rgba(74, 144, 226, 0.1); }
+.team-name { font-weight: bold; font-size: 1.1rem; display: flex; justify-content: space-between; align-items: center; }
+.team-name .active-badge { font-size: 0.75rem; background: var(--mana-color); color: white; padding: 2px 6px; border-radius: 4px; }
+.team-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.team-bar-box { display: flex; flex-direction: column; gap: 3px; }
+.team-bar-label { font-size: 0.8rem; color: var(--text-muted); display: flex; justify-content: space-between; }
+.team-bar-bg { height: 12px; background: var(--bg-color); border-radius: 6px; border: 1px solid var(--border-color); overflow: hidden; }
+.team-bar-fill { height: 100%; transition: width .3s; }
+.team-money { display: flex; gap: 10px; font-size: 0.85rem; font-weight: bold; justify-content: flex-end; }
+.team-money span { display: flex; align-items: center; gap: 4px; }
 
 #toast {
     position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
@@ -385,8 +414,7 @@ button { font-family: inherit; }
 <div class="profile-bar">
     <div class="profile-name">
         👤 <select id="char-select" class="profile-select"></select>
-        <button onclick="createCharacter()" style="background:none; border:none; color:var(--success); cursor:pointer; font-size:1.2rem;" title="Новый персонаж">➕</button>
-        <button onclick="deleteCharacter()" style="background:none; border:none; color:var(--danger); cursor:pointer; font-size:1rem;" title="Удалить персонажа">🗑️</button>
+        <button onclick="openModal('modal-char-settings')" style="background:none; border:none; color:var(--text-muted); cursor:pointer; font-size:1.2rem;" title="Настройки персонажа">⚙️</button>
     </div>
     <div style="display:flex; gap:6px; align-items:center;">
         <button onclick="exportData()" class="theme-toggle" title="Экспорт JSON">💾</button>
@@ -396,10 +424,12 @@ button { font-family: inherit; }
 </div>
 
 <div class="main-tabs">
-    <div class="main-tab active" data-tab="database">📖 Все заклинания</div>
+    <div class="main-tab active" data-tab="database">📖 База</div>
     <div class="main-tab" data-tab="player">⚔️ Мой список</div>
+    <div class="main-tab" data-tab="team">👥 Группа</div>
 </div>
 
+<!-- БАЗА ЗАКЛИНАНИЙ -->
 <div id="page-database" class="page-content active">
     <div class="search-container">
         <div class="search-bar">
@@ -433,6 +463,7 @@ button { font-family: inherit; }
     <div class="container" id="db-container"></div>
 </div>
 
+<!-- СПИСОК ПЕРСОНАЖА -->
 <div id="page-player" class="page-content">
     <div class="header">
         <div style="display:flex; justify-content:center; gap:10px; margin-bottom:15px;">
@@ -500,18 +531,36 @@ button { font-family: inherit; }
     </div>
 </div>
 
+<!-- ГРУППА -->
+<div id="page-team" class="page-content">
+    <div class="team-grid" id="team-container">
+        <!-- Заполняется через JS -->
+    </div>
+</div>
+
 <button class="dice-fab" onclick="openModal('modal-dice')" title="Бросить кубики">🎲</button>
 
-<!-- Модалка ХАРАКТЕРИСТИК (Обновленная) -->
+<!-- Модалка НАСТРОЕК ПЕРСОНАЖА -->
+<div class="modal-overlay" id="modal-char-settings">
+    <div class="modal">
+        <button class="close-modal" onclick="closeModal('modal-char-settings')">✕</button>
+        <h2>Управление персонажем</h2>
+        <div style="display:flex; flex-direction:column; gap:10px;">
+            <button class="btn-save" onclick="createCharacter()">➕ Создать нового персонажа</button>
+            <button class="btn-cancel" onclick="renameCharacter()">✏️ Переименовать текущего</button>
+            <button class="btn-cancel" style="color:var(--danger); border-color:var(--danger);" onclick="deleteCharacter()">🗑️ Удалить текущего</button>
+        </div>
+    </div>
+</div>
+
+<!-- Модалка ХАРАКТЕРИСТИК -->
 <div class="modal-overlay" id="modal-stats">
     <div class="modal" style="max-width: 800px;">
         <button class="close-modal" onclick="closeModal('modal-stats')">✕</button>
         <h2>Характеристики и Навыки</h2>
         <p class="help-text" style="margin-bottom:15px;">Клик по кружочку меняет владение: Пусто (0) -> Закрашено (+2) -> Ободок (+4).</p>
         
-        <div class="stats-grid" id="stats-container">
-            <!-- Заполняется через JS -->
-        </div>
+        <div class="stats-grid" id="stats-container"></div>
 
         <div class="modal-buttons" style="position: sticky; bottom: -20px; background: var(--panel-bg); padding: 10px 0; margin-top: 20px; border-top: 1px solid var(--border-color);">
             <button class="btn-save" onclick="saveStats()">Сохранить изменения</button>
@@ -535,9 +584,7 @@ button { font-family: inherit; }
                     <th style="width:40px;"></th>
                 </tr>
             </thead>
-            <tbody id="weapon-list">
-                <!-- Заполняется через JS -->
-            </tbody>
+            <tbody id="weapon-list"></tbody>
         </table>
         
         <div class="weapon-actions">
@@ -695,9 +742,9 @@ button { font-family: inherit; }
 
 const MANA_COSTS = { 0: 2, 1: 10, 2: 25, 3: 30, 4: 50, 5: 100, 6: 150, 7: 200, 8: 250, 9: 350 };
 const STORAGE_KEYS = {
-    chars: 'dnd_characters_v7',
-    activeChar: 'dnd_active_char_v7',
-    spells: 'dnd_spells_v7',
+    chars: 'dnd_characters_v8',
+    activeChar: 'dnd_active_char_v8',
+    spells: 'dnd_spells_v8',
     theme: 'dnd_theme'
 };
 
@@ -727,9 +774,7 @@ const STAT_NAMES = {
 };
 
 const SKILLS_LIST = {
-    str: [
-        { id: 'athletics', name: 'Атлетика' }
-    ],
+    str: [{ id: 'athletics', name: 'Атлетика' }],
     dex: [
         { id: 'acrobatics', name: 'Акробатика' },
         { id: 'sleight_of_hand', name: 'Ловкость рук' },
@@ -858,7 +903,7 @@ function loadCharacterSettings() {
     document.getElementById('short-rest-input').value = shortRestPercent;
 }
 
-/* ============ ПРОФИЛИ ============ */
+/* ============ ПРОФИЛИ И ГРУППА ============ */
 function updateProfileSelect() {
     const select = document.getElementById('char-select');
     select.innerHTML = '';
@@ -869,75 +914,90 @@ function updateProfileSelect() {
         select.appendChild(opt);
     });
 }
+
 function switchCharacter(e) {
     saveCharacterSettings(); activeCharId = e.target.value;
-    loadCharacterSettings(); updateProfileSelect(); renderTabs(); renderPlayerCards(); updateUI();
+    loadCharacterSettings(); updateProfileSelect(); renderTabs(); renderPlayerCards(); updateUI(); renderTeam();
     localStorage.setItem(STORAGE_KEYS.activeChar, activeCharId);
     showToast(`Персонаж: ${characters.find(x=>x.id===activeCharId).name}`, '#4a90e2');
 }
+
 function createCharacter() {
     const name = prompt('Имя нового персонажа:');
     if (!name || !name.trim()) return;
     const newId = uid();
     characters.push({ id: newId, name: name.trim(), maxMana: 50, currentMana: 50, maxHp: 100, currentHp: 100, money: { gold: 0, silver: 0, copper: 0 }, stats: { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 }, skills: {}, savingThrows: {}, weapons: [], shortRest: 30, folders: ['Все'] });
-    activeCharId = newId; saveAll(); updateProfileSelect(); loadCharacterSettings(); renderTabs(); renderPlayerCards(); updateUI();
+    activeCharId = newId; saveAll(); updateProfileSelect(); loadCharacterSettings(); renderTabs(); renderPlayerCards(); updateUI(); renderTeam();
     showToast('Персонаж создан!', '#4caf50');
+    closeModal('modal-char-settings');
 }
+
 function deleteCharacter() {
     if (characters.length <= 1) { showToast('Нельзя удалить последнего персонажа', '#f44336'); return; }
     const c = characters.find(x => x.id === activeCharId);
     if (!confirm(`Удалить персонажа "${c.name}"?`)) return;
     characters = characters.filter(x => x.id !== activeCharId);
     delete characterSpells[activeCharId];
-    activeCharId = characters[0].id; saveAll(); updateProfileSelect(); loadCharacterSettings(); renderTabs(); renderPlayerCards(); updateUI();
+    activeCharId = characters[0].id; saveAll(); updateProfileSelect(); loadCharacterSettings(); renderTabs(); renderPlayerCards(); updateUI(); renderTeam();
     showToast('Персонаж удалён', '#f39c12');
-}
-function toggleTheme() {
-    document.body.classList.toggle('light-theme');
-    localStorage.setItem(STORAGE_KEYS.theme, document.body.classList.contains('light-theme') ? 'light' : 'dark');
+    closeModal('modal-char-settings');
 }
 
-/* ============ ЭКСПОРТ / ИМПОРТ ============ */
-function exportData() {
-    const data = { characters, activeCharId, spellDatabase, characterSpells, version: 7 };
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a'); a.href = url; a.download = `dnd-spells-backup-${new Date().toISOString().slice(0, 10)}.json`; a.click();
-    URL.revokeObjectURL(url); showToast('Экспорт готов', '#4caf50');
+function renameCharacter() {
+    const c = characters.find(x => x.id === activeCharId);
+    const name = prompt('Новое имя персонажа:', c.name);
+    if (!name || !name.trim()) return;
+    c.name = name.trim();
+    saveAll(); updateProfileSelect(); renderTeam();
+    showToast('Имя изменено', '#4caf50');
+    closeModal('modal-char-settings');
 }
-function importData() {
-    const input = document.createElement('input'); input.type = 'file'; input.accept = 'application/json,.json';
-    input.onchange = (e) => {
-        const file = e.target.files[0]; if (!file) return;
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-            try {
-                const data = JSON.parse(ev.target.result);
-                if (!data.spellDatabase || !Array.isArray(data.spellDatabase)) throw new Error('bad format');
-                if (!confirm('Импорт заменит все текущие данные. Продолжить?')) return;
-                characters = data.characters || characters; spellDatabase = data.spellDatabase; characterSpells = data.characterSpells || {};
-                activeCharId = data.activeCharId || characters[0]?.id;
-                if (!characters.find(c => c.id === activeCharId)) activeCharId = characters[0].id;
-                saveAll(); updateProfileSelect(); loadCharacterSettings(); renderTabs(); renderPlayerCards(); filterDatabase(); updateUI();
-                showToast('Импорт успешен', '#4caf50');
-            } catch (err) { showToast('Ошибка импорта: ' + err.message, '#f44336'); }
+
+function renderTeam() {
+    const container = document.getElementById('team-container');
+    container.innerHTML = '';
+    
+    characters.forEach(c => {
+        const isActive = c.id === activeCharId;
+        const hpPercent = Math.min(100, Math.max(0, ((c.currentHp||0) / (c.maxHp||1)) * 100));
+        const manaPercent = Math.min(100, Math.max(0, ((c.currentMana||0) / (c.maxMana||1)) * 100));
+        
+        const card = document.createElement('div');
+        card.className = `team-card ${isActive ? 'active-char' : ''}`;
+        card.onclick = () => {
+            if (!isActive) {
+                document.getElementById('char-select').value = c.id;
+                switchCharacter({ target: { value: c.id } });
+                document.querySelector('.main-tab[data-tab="player"]').click();
+            }
         };
-        reader.readAsText(file);
-    };
-    input.click();
+        
+        card.innerHTML = `
+            <div class="team-name">
+                ${escapeHtml(c.name)}
+                ${isActive ? '<span class="active-badge">Активен</span>' : ''}
+            </div>
+            <div class="team-stats">
+                <div class="team-bar-box">
+                    <div class="team-bar-label"><span>❤️ ХП</span><span>${c.currentHp||0}/${c.maxHp||0}</span></div>
+                    <div class="team-bar-bg"><div class="team-bar-fill" style="width:${hpPercent}%; background:var(--hp-color);"></div></div>
+                </div>
+                <div class="team-bar-box">
+                    <div class="team-bar-label"><span>🔮 Мана</span><span>${c.currentMana||0}/${c.maxMana||0}</span></div>
+                    <div class="team-bar-bg"><div class="team-bar-fill" style="width:${manaPercent}%; background:var(--mana-color);"></div></div>
+                </div>
+            </div>
+            <div class="team-money">
+                <span style="color:var(--gold)">● ${c.money?.gold||0}</span>
+                <span style="color:var(--silver)">● ${c.money?.silver||0}</span>
+                <span style="color:var(--copper)">● ${c.money?.copper||0}</span>
+            </div>
+        `;
+        container.appendChild(card);
+    });
 }
 
-document.querySelectorAll('.main-tab').forEach(t => {
-    t.addEventListener('click', () => {
-        const tabId = t.dataset.tab;
-        document.querySelectorAll('.main-tab').forEach(x => x.classList.remove('active'));
-        document.querySelectorAll('.page-content').forEach(x => x.classList.remove('active'));
-        t.classList.add('active'); document.getElementById('page-' + tabId).classList.add('active');
-        if (tabId === 'database') filterDatabase(); if (tabId === 'player') renderPlayerCards();
-    });
-});
-
-/* ============ ХАРАКТЕРИСТИКИ И НАВЫКИ ============ */
+/* ============ НАВЫКИ И ХАРАКТЕРИСТИКИ ============ */
 function openStatsModal() {
     const container = document.getElementById('stats-container');
     container.innerHTML = '';
@@ -1022,7 +1082,6 @@ function updateStat(key) {
     document.getElementById(`mod-${key}`).textContent = baseMod >= 0 ? `+${baseMod}` : baseMod;
     
     updateSkillUI(key, true);
-    
     (SKILLS_LIST[key] || []).forEach(s => updateSkillUI(s.id));
 }
 
@@ -1052,17 +1111,14 @@ function updateSkillUI(id, isSave = false) {
     const circle = document.getElementById(`circle-${elementId}`);
     const bonusEl = document.getElementById(`bonus-${elementId}`);
     
-    if (circle) {
-        circle.className = `prof-circle ${state === 1 ? 'prof' : state === 2 ? 'expert' : ''}`;
-    }
-    if (bonusEl) {
-        bonusEl.textContent = str;
-    }
+    if (circle) circle.className = `prof-circle ${state === 1 ? 'prof' : state === 2 ? 'expert' : ''}`;
+    if (bonusEl) bonusEl.textContent = str;
 }
 
 function saveStats() {
     saveCharacterSettings();
     closeModal('modal-stats');
+    renderTeam();
     showToast('Характеристики сохранены', '#4caf50');
 }
 
@@ -1562,7 +1618,7 @@ function removeFromList(itemId) {
     arr.splice(idx, 1); saveAll(); renderPlayerCards(); showToast('Убрано из списка', '#f39c12');
 }
 
-/* ============ ОБНОВЛЕНИЕ UI (МАНА, ХП, ДЕНЬГИ) ============ */
+/* ============ ОБНОВЛЕНИЕ UI ============ */
 function updateUI() {
     document.getElementById('current-mana').textContent = currentMana;
     document.getElementById('max-mana-display').textContent = maxMana;
@@ -1591,11 +1647,11 @@ function updateUI() {
 /* ============ ДЕЙСТВИЯ ============ */
 function changeHp(amount) {
     currentHp = Math.max(0, Math.min(maxHp, currentHp + amount));
-    saveCharacterSettings(); updateUI();
+    saveCharacterSettings(); updateUI(); renderTeam();
 }
 function changeMoney(type, amount) {
     money[type] = Math.max(0, money[type] + amount);
-    saveCharacterSettings(); updateUI();
+    saveCharacterSettings(); updateUI(); renderTeam();
 }
 
 function rollSpellDice(desc) {
@@ -1633,7 +1689,7 @@ function castSpell(spellId, cost) {
     if (currentMana >= cost) {
         const spell = spellDatabase.find(s => s.id === spellId);
         currentMana -= cost; 
-        saveCharacterSettings(); updateUI(); 
+        saveCharacterSettings(); updateUI(); renderTeam();
         showToast(`✨ ${spell.name} (-${cost} маны)`, '#4caf50');
         
         if (spell && spell.desc) {
@@ -1647,21 +1703,21 @@ function shortRest() {
     const restoreHp = Math.floor(maxHp * (shortRestPercent / 100));
     currentMana = Math.min(maxMana, currentMana + restoreMana); 
     currentHp = Math.min(maxHp, currentHp + restoreHp);
-    saveCharacterSettings(); updateUI();
+    saveCharacterSettings(); updateUI(); renderTeam();
     showToast(`⛺ Отдых: +${restoreMana} маны, +${restoreHp} ХП`, '#f39c12');
 }
 
 function longRest() {
     currentMana = maxMana; 
     currentHp = maxHp;
-    saveCharacterSettings(); updateUI(); showToast('🌙 Полное восстановление', '#27ae60');
+    saveCharacterSettings(); updateUI(); renderTeam(); showToast('🌙 Полное восстановление', '#27ae60');
 }
 
 function openPotionModal() { openModal('modal-potion'); }
 function drinkPotion(roll) {
     const restore = roll * 2; 
     currentMana = Math.min(maxMana, currentMana + restore);
-    saveCharacterSettings(); updateUI(); closeModal('modal-potion'); showToast(`🧪 Зелье: +${restore} маны`, '#8e44ad');
+    saveCharacterSettings(); updateUI(); renderTeam(); closeModal('modal-potion'); showToast(`🧪 Зелье: +${restore} маны`, '#8e44ad');
 }
 
 /* ============ КУБИКИ ============ */
@@ -1740,14 +1796,26 @@ function rollDice() {
     showToast(`🎲 Выпало: ${total}`, '#4caf50');
 }
 
-/* ============ СОБЫТИЯ ФОРМЫ ============ */
+/* ============ СОБЫТИЯ ============ */
+document.querySelectorAll('.main-tab').forEach(t => {
+    t.addEventListener('click', () => {
+        const tabId = t.dataset.tab;
+        document.querySelectorAll('.main-tab').forEach(x => x.classList.remove('active'));
+        document.querySelectorAll('.page-content').forEach(x => x.classList.remove('active'));
+        t.classList.add('active'); document.getElementById('page-' + tabId).classList.add('active');
+        if (tabId === 'database') filterDatabase(); 
+        if (tabId === 'player') renderPlayerCards();
+        if (tabId === 'team') renderTeam();
+    });
+});
+
 document.getElementById('max-mana-input').addEventListener('input', (e) => {
     let val = parseInt(e.target.value); if (isNaN(val) || val < 1) val = 1;
-    maxMana = val; if (currentMana > maxMana) currentMana = maxMana; saveCharacterSettings(); updateUI();
+    maxMana = val; if (currentMana > maxMana) currentMana = maxMana; saveCharacterSettings(); updateUI(); renderTeam();
 });
 document.getElementById('max-hp-input').addEventListener('input', (e) => {
     let val = parseInt(e.target.value); if (isNaN(val) || val < 1) val = 1;
-    maxHp = val; if (currentHp > maxHp) currentHp = maxHp; saveCharacterSettings(); updateUI();
+    maxHp = val; if (currentHp > maxHp) currentHp = maxHp; saveCharacterSettings(); updateUI(); renderTeam();
 });
 document.getElementById('short-rest-input').addEventListener('change', (e) => { shortRestPercent = parseInt(e.target.value); saveCharacterSettings(); });
 document.getElementById('char-select').addEventListener('change', switchCharacter);
@@ -1762,7 +1830,7 @@ if ('serviceWorker' in navigator) {
 }
 
 /* ============ ЗАПУСК ============ */
-loadData(); updateProfileSelect(); filterDatabase(); renderTabs(); renderPlayerCards(); updateUI();
+loadData(); updateProfileSelect(); filterDatabase(); renderTabs(); renderPlayerCards(); updateUI(); renderTeam();
 </script>
 </body>
 </html>
