@@ -15,6 +15,8 @@
     --mana-color: #4a90e2; --btn-bg: #2a2a4a; --success: #4caf50;
     --danger: #f44336; --tag-bg: #2a2a4a; --tag-color: #6ab0f3;
     --info-box: #1f2b4d; --warning: #f39c12;
+    --hp-color: #e74c3c; --hp-bg: #2c3e50;
+    --gold: #f1c40f; --silver: #bdc3c7; --copper: #d35400;
 }
 body.light-theme {
     --bg-color: #f4f4f4; --panel-bg: #ffffff; --card-bg: #ffffff;
@@ -31,6 +33,7 @@ body {
 }
 button { font-family: inherit; }
 
+/* Шапка профиля */
 .profile-bar {
     background: var(--panel-bg); padding: 10px 15px;
     display: flex; justify-content: space-between; align-items: center;
@@ -56,7 +59,7 @@ button { font-family: inherit; }
 .page-content { display: none; }
 .page-content.active { display: block; }
 
-/* Панель поиска и фильтров */
+/* Поиск */
 .search-container {
     padding: 10px; background: var(--panel-bg);
     position: sticky; top: 50px; z-index: 100;
@@ -65,13 +68,13 @@ button { font-family: inherit; }
 .search-bar { 
     display: flex; gap: 8px; align-items: center; 
     max-width: 1200px; margin: 0 auto; position: relative; 
-    flex-wrap: wrap; /* Позволяет кнопкам переноситься на новую строку */
+    flex-wrap: wrap; 
 }
 .search-bar input {
     flex-grow: 1; padding: 12px; border: 1px solid var(--border-color);
     border-radius: 8px; font-size: 1rem;
     background: var(--bg-color); color: var(--text-main);
-    min-width: 200px; /* Чтобы поле поиска не сжималось слишком сильно */
+    min-width: 200px;
 }
 .btn-icon {
     padding: 0 14px; height: 44px; border: none; border-radius: 8px;
@@ -87,7 +90,7 @@ button { font-family: inherit; }
 /* Выпадающий список фильтров */
 .filter-wrapper { position: relative; }
 .filter-dropdown {
-    position: absolute; top: 50px; right: 0; width: 240px;
+    position: absolute; top: 50px; right: 0; width: 220px;
     background: var(--card-bg); border: 1px solid var(--border-color);
     border-radius: 8px; padding: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.5);
     display: none; flex-direction: column; gap: 5px; z-index: 300;
@@ -101,6 +104,13 @@ button { font-family: inherit; }
 .filter-dropdown input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; }
 .filter-actions { display: flex; gap: 5px; margin-top: 5px; border-top: 1px solid var(--border-color); padding-top: 10px;}
 .filter-actions button { flex: 1; padding: 6px; font-size: 0.8rem; }
+
+/* Исправление для мобильных */
+@media (max-width: 600px) {
+    .filter-dropdown {
+        right: auto; left: 0; width: 250px;
+    }
+}
 
 .quick-tags {
     display: none; flex-wrap: wrap; gap: 8px; margin-top: 10px;
@@ -152,23 +162,41 @@ button { font-family: inherit; }
 }
 .btn-add-to-list:hover { background: #357abd; }
 
+/* Боевой режим (Мана, ХП, Кошелек) */
 .header {
     background: var(--panel-bg); padding: 15px; text-align: center;
     border-bottom: 1px solid var(--border-color);
 }
-.mana-display { font-size: 1.2rem; font-weight: bold; margin-bottom: 5px; }
-.mana-bar-bg {
-    width: 100%; max-width: 400px; height: 20px; background: var(--bg-color);
-    border-radius: 10px; overflow: hidden; margin: 0 auto 10px;
-    border: 1px solid var(--border-color);
+.stat-row { display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; margin-bottom: 15px; }
+.stat-box { flex: 1; min-width: 140px; max-width: 300px; }
+.stat-label { font-size: 0.9rem; font-weight: bold; margin-bottom: 5px; display: flex; justify-content: space-between; }
+.bar-bg {
+    width: 100%; height: 20px; background: var(--bg-color);
+    border-radius: 10px; overflow: hidden; border: 1px solid var(--border-color);
 }
-.mana-bar-fill { height: 100%; background: var(--mana-color); width: 100%; transition: width .3s, background .3s; }
-.settings-row { display: flex; justify-content: center; gap: 15px; font-size: .9rem; flex-wrap: wrap; }
+.bar-fill { height: 100%; transition: width .3s, background .3s; }
+
+.settings-row { display: flex; justify-content: center; gap: 15px; font-size: .9rem; flex-wrap: wrap; margin-bottom: 10px;}
 .settings-row input, .settings-row select {
     padding: 4px; background: var(--bg-color); color: var(--text-main);
     border: 1px solid var(--border-color); border-radius: 4px;
 }
-.settings-row input { width: 70px; text-align: center; }
+.settings-row input[type="number"] { width: 60px; text-align: center; }
+
+/* Кошелек */
+.wallet { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+.coin-box {
+    background: var(--bg-color); border: 1px solid var(--border-color);
+    padding: 5px 10px; border-radius: 8px; display: flex; align-items: center; gap: 8px;
+}
+.coin-box span { font-weight: bold; font-size: 1.1rem; }
+.coin-icon { width: 16px; height: 16px; border-radius: 50%; display: inline-block; }
+.coin-gold .coin-icon { background: var(--gold); }
+.coin-silver .coin-icon { background: var(--silver); }
+.coin-copper .coin-icon { background: var(--copper); }
+.coin-btn { background: none; border: none; color: var(--text-main); cursor: pointer; font-size: 1.2rem; padding: 0 5px; }
+.coin-btn:hover { color: var(--mana-color); }
+
 .tabs-container {
     display: flex; gap: 8px; overflow-x: auto;
     padding: 10px 15px; background: var(--panel-bg);
@@ -200,6 +228,7 @@ button { font-family: inherit; }
 }
 .card-action:disabled { background: #555; color: #999; cursor: not-allowed; }
 
+/* Нижняя панель */
 .bottom-panel {
     position: fixed; bottom: 0; left: 0; width: 100%;
     background: var(--panel-bg); border-top: 1px solid var(--border-color);
@@ -212,6 +241,19 @@ button { font-family: inherit; }
     color: var(--text-main); cursor: pointer;
 }
 
+/* Плавающая кнопка кубиков */
+.dice-fab {
+    position: fixed; bottom: 80px; right: 20px;
+    width: 60px; height: 60px; border-radius: 50%;
+    background: var(--mana-color); color: white;
+    font-size: 2rem; border: none; cursor: pointer;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.5); z-index: 500;
+    display: flex; align-items: center; justify-content: center;
+    transition: transform 0.2s;
+}
+.dice-fab:hover { transform: scale(1.1); }
+
+/* Модалки */
 .modal-overlay {
     position: fixed; inset: 0; background: rgba(0,0,0,.8);
     display: none; justify-content: center; align-items: center;
@@ -263,6 +305,7 @@ button { font-family: inherit; }
 }
 .tag:hover { background: var(--tag-color); color: var(--bg-color); }
 
+/* OCR */
 .ocr-zone {
     border: 2px dashed var(--border-color); border-radius: 8px;
     padding: 15px; text-align: center; margin-bottom: 12px;
@@ -274,6 +317,29 @@ button { font-family: inherit; }
 .ocr-progress.active { display: block; }
 .ocr-progress-bar { height: 6px; background: var(--bg-color); border-radius: 3px; overflow: hidden; margin-top: 5px; }
 .ocr-progress-fill { height: 100%; background: var(--mana-color); width: 0%; transition: width .2s; }
+
+/* Кубики (Внутри модалки) */
+.dice-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 15px; }
+.dice-btn {
+    background: var(--btn-bg); color: var(--text-main); border: 2px solid var(--border-color);
+    padding: 15px 0; border-radius: 8px; font-size: 1.2rem; font-weight: bold; cursor: pointer;
+    transition: all 0.1s; user-select: none;
+}
+.dice-btn:active { transform: scale(0.95); background: var(--mana-color); color: white; border-color: var(--mana-color); }
+.dice-queue { 
+    display: flex; flex-wrap: wrap; gap: 10px; min-height: 50px; 
+    background: var(--bg-color); padding: 10px; border-radius: 8px; 
+    border: 1px dashed var(--border-color); margin-bottom: 15px; align-items: center;
+}
+.dice-item { 
+    background: var(--mana-color); color: white; padding: 5px 10px; 
+    border-radius: 5px; font-weight: bold; font-size: 1.1rem;
+}
+.dice-empty { color: var(--text-muted); font-style: italic; }
+.dice-result { 
+    font-size: 2rem; font-weight: bold; text-align: center; 
+    color: var(--success); margin: 20px 0; min-height: 40px;
+}
 
 #toast {
     position: fixed; top: 20%; left: 50%; transform: translateX(-50%);
@@ -312,10 +378,8 @@ button { font-family: inherit; }
         <div class="search-bar">
             <input type="text" id="search-input" placeholder="Поиск по названию или #тегам">
             
-            <!-- Кнопка сортировки А-Я -->
             <button class="btn-icon" id="sort-btn" onclick="toggleSort()" title="Сортировать по алфавиту">А-Я</button>
             
-            <!-- Выпадающий фильтр по уровням -->
             <div class="filter-wrapper">
                 <button class="btn-icon" id="filter-btn" onclick="toggleLevelFilter(event)" title="Фильтр по уровням">Уровни ▾</button>
                 <div class="filter-dropdown" id="level-dropdown">
@@ -345,9 +409,27 @@ button { font-family: inherit; }
 
 <div id="page-player" class="page-content">
     <div class="header">
-        <div class="mana-display">Мана: <span id="current-mana">0</span> / <span id="max-mana-display">0</span></div>
-        <div class="mana-bar-bg"><div class="mana-bar-fill" id="mana-bar"></div></div>
+        <!-- ХП и Мана -->
+        <div class="stat-row">
+            <div class="stat-box">
+                <div class="stat-label">
+                    <span>❤️ ХП:</span>
+                    <span><span id="current-hp">0</span> / <span id="max-hp-display">0</span></span>
+                </div>
+                <div class="bar-bg"><div class="bar-fill" id="hp-bar" style="background: var(--hp-color);"></div></div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">
+                    <span>🔮 Мана:</span>
+                    <span><span id="current-mana">0</span> / <span id="max-mana-display">0</span></span>
+                </div>
+                <div class="bar-bg"><div class="bar-fill" id="mana-bar" style="background: var(--mana-color);"></div></div>
+            </div>
+        </div>
+
+        <!-- Настройки -->
         <div class="settings-row">
+            <label>Макс. ХП: <input type="number" id="max-hp-input" value="100" min="1" max="9999"></label>
             <label>Макс. мана: <input type="number" id="max-mana-input" value="50" min="1" max="9999"></label>
             <label>Кор. отдых:
                 <select id="short-rest-input">
@@ -356,6 +438,28 @@ button { font-family: inherit; }
                 </select>
             </label>
         </div>
+
+        <!-- Кошелек -->
+        <div class="wallet">
+            <div class="coin-box coin-gold">
+                <span class="coin-icon"></span>
+                <button class="coin-btn" onclick="changeMoney('gold', -1)">-</button>
+                <span id="money-gold">0</span>
+                <button class="coin-btn" onclick="changeMoney('gold', 1)">+</button>
+            </div>
+            <div class="coin-box coin-silver">
+                <span class="coin-icon"></span>
+                <button class="coin-btn" onclick="changeMoney('silver', -1)">-</button>
+                <span id="money-silver">0</span>
+                <button class="coin-btn" onclick="changeMoney('silver', 1)">+</button>
+            </div>
+            <div class="coin-box coin-copper">
+                <span class="coin-icon"></span>
+                <button class="coin-btn" onclick="changeMoney('copper', -1)">-</button>
+                <span id="money-copper">0</span>
+                <button class="coin-btn" onclick="changeMoney('copper', 1)">+</button>
+            </div>
+        </div>
     </div>
     <div class="tabs-container" id="tabs-container"></div>
     <div class="container" id="player-container"></div>
@@ -363,6 +467,36 @@ button { font-family: inherit; }
         <button onclick="shortRest()">Кор. отдых</button>
         <button onclick="longRest()">Длинный отдых</button>
         <button onclick="openPotionModal()">Зелье (1d4×2)</button>
+    </div>
+</div>
+
+<!-- Плавающая кнопка кубиков -->
+<button class="dice-fab" onclick="openModal('modal-dice')" title="Бросить кубики">🎲</button>
+
+<!-- Модалка КУБИКОВ -->
+<div class="modal-overlay" id="modal-dice">
+    <div class="modal" style="max-width: 400px;">
+        <button class="close-modal" onclick="closeModal('modal-dice')">✕</button>
+        <h2>Бросок кубиков</h2>
+        
+        <div class="dice-queue" id="dice-queue">
+            <span class="dice-empty">Нажмите на кубик ниже, чтобы добавить его в очередь</span>
+        </div>
+
+        <div class="dice-grid">
+            <button class="dice-btn" onclick="addDie(4)">d4</button>
+            <button class="dice-btn" onclick="addDie(6)">d6</button>
+            <button class="dice-btn" onclick="addDie(8)">d8</button>
+            <button class="dice-btn" onclick="addDie(10)">d10</button>
+            <button class="dice-btn" onclick="addDie(12)">d12</button>
+            <button class="dice-btn" onclick="addDie(20)">d20</button>
+            <button class="dice-btn" onclick="addDie(100)">d100</button>
+            <button class="dice-btn" onclick="clearDice()" style="color: var(--danger); border-color: var(--danger);">Очистить</button>
+        </div>
+
+        <button class="btn-save" style="width: 100%; padding: 15px; font-size: 1.2rem; border-radius: 8px;" onclick="rollDice()">Кинуть!</button>
+        
+        <div class="dice-result" id="dice-result"></div>
     </div>
 </div>
 
@@ -389,7 +523,7 @@ button { font-family: inherit; }
 
         <div class="form-group">
             <label>📝 Вставить текст заклинания</label>
-            <textarea id="paste-text-input" placeholder="4. Мелкие фокусы [Prestidigitation]&#10;Название: Мелкие фокусы&#10;Английское название: Prestidigitation&#10;Уровень: 0&#10;Время: 1 действие&#10;Дистанция: 10 футов&#10;Длительность: 1 час&#10;Компоненты: Вербальный, Соматический&#10;Теги: #утилита #социалка&#10;Описание: Вы создаёте магический эффект..." style="min-height:110px; font-size:.85rem;"></textarea>
+            <textarea id="paste-text-input" placeholder="4. Мелкие фокусы [Prestidigitation]&#10;Название: Мелкие фокусы..." style="min-height:110px; font-size:.85rem;"></textarea>
             <div style="display:flex; gap:8px; margin-top:8px;">
                 <button type="button" class="btn-save" style="flex:1; padding:8px;" onclick="parsePastedText()">📋 Заполнить поля</button>
                 <button type="button" class="btn-cancel" style="flex:0 0 auto; padding:8px 14px;" onclick="clearPasteText()" title="Очистить">✕</button>
@@ -486,23 +620,27 @@ button { font-family: inherit; }
 
 const MANA_COSTS = { 0: 2, 1: 10, 2: 25, 3: 30, 4: 50, 5: 100, 6: 150, 7: 200, 8: 250, 9: 350 };
 const STORAGE_KEYS = {
-    chars: 'dnd_characters_v4',
-    activeChar: 'dnd_active_char_v4',
-    spells: 'dnd_spells_v4',
+    chars: 'dnd_characters_v5',
+    activeChar: 'dnd_active_char_v5',
+    spells: 'dnd_spells_v5',
     theme: 'dnd_theme'
 };
 
 let characters = [];
 let activeCharId = null;
 let spellDatabase = [];
-let sortByAlphabet = false; // Новая сортировка
-let selectedLevels = [];    // Выбранные уровни
+let sortByAlphabet = false; 
+let selectedLevels = [];    
 let characterSpells = {};
 let maxMana = 50;
 let currentMana = 0;
+let maxHp = 100;
+let currentHp = 100;
+let money = { gold: 0, silver: 0, copper: 0 };
 let shortRestPercent = 30;
 let pendingSpellId = null;
 let currentViewSpellId = null;
+let diceQueue = [];
 
 function escapeHtml(str) {
     if (str == null) return '';
@@ -528,6 +666,7 @@ function showToast(msg, color = '#333') {
 function closeModal(id) { document.getElementById(id).classList.remove('active'); }
 function openModal(id) { document.getElementById(id).classList.add('active'); }
 
+/* ============ ХРАНЕНИЕ ============ */
 function saveAll() {
     localStorage.setItem(STORAGE_KEYS.chars, JSON.stringify(characters));
     localStorage.setItem(STORAGE_KEYS.activeChar, activeCharId || '');
@@ -537,6 +676,7 @@ function saveCharacterSettings() {
     const c = characters.find(x => x.id === activeCharId);
     if (!c) return;
     c.maxMana = maxMana; c.currentMana = currentMana; c.shortRest = shortRestPercent;
+    c.maxHp = maxHp; c.currentHp = currentHp; c.money = { ...money };
     c.folders = c.folders || ['Все'];
     saveAll();
 }
@@ -547,7 +687,7 @@ function loadData() {
         try { characters = JSON.parse(savedChars) || []; } catch { characters = []; }
     }
     if (!Array.isArray(characters) || characters.length === 0) {
-        characters = [{ id: uid(), name: 'Мой Персонаж', maxMana: 50, currentMana: 50, shortRest: 30, folders: ['Все'] }];
+        characters = [{ id: uid(), name: 'Мой Персонаж', maxMana: 50, currentMana: 50, maxHp: 100, currentHp: 100, money: { gold: 0, silver: 0, copper: 0 }, shortRest: 30, folders: ['Все'] }];
     }
     activeCharId = localStorage.getItem(STORAGE_KEYS.activeChar) || characters[0].id;
     if (!characters.find(c => c.id === activeCharId)) activeCharId = characters[0].id;
@@ -575,12 +715,18 @@ function loadCharacterSettings() {
     if (!c) return;
     maxMana = Math.max(1, parseInt(c.maxMana) || 50);
     currentMana = c.currentMana !== undefined ? Math.min(maxMana, Math.max(0, parseInt(c.currentMana) || 0)) : maxMana;
+    maxHp = Math.max(1, parseInt(c.maxHp) || 100);
+    currentHp = c.currentHp !== undefined ? Math.min(maxHp, Math.max(0, parseInt(c.currentHp) || 0)) : maxHp;
+    money = c.money || { gold: 0, silver: 0, copper: 0 };
     shortRestPercent = parseInt(c.shortRest) || 30;
     if (!Array.isArray(c.folders) || c.folders.length === 0) c.folders = ['Все'];
+    
+    document.getElementById('max-hp-input').value = maxHp;
     document.getElementById('max-mana-input').value = maxMana;
     document.getElementById('short-rest-input').value = shortRestPercent;
 }
 
+/* ============ ПРОФИЛИ ============ */
 function updateProfileSelect() {
     const select = document.getElementById('char-select');
     select.innerHTML = '';
@@ -601,7 +747,7 @@ function createCharacter() {
     const name = prompt('Имя нового персонажа:');
     if (!name || !name.trim()) return;
     const newId = uid();
-    characters.push({ id: newId, name: name.trim(), maxMana: 50, currentMana: 50, shortRest: 30, folders: ['Все'] });
+    characters.push({ id: newId, name: name.trim(), maxMana: 50, currentMana: 50, maxHp: 100, currentHp: 100, money: { gold: 0, silver: 0, copper: 0 }, shortRest: 30, folders: ['Все'] });
     activeCharId = newId; saveAll(); updateProfileSelect(); loadCharacterSettings(); renderTabs(); renderPlayerCards(); updateUI();
     showToast('Персонаж создан!', '#4caf50');
 }
@@ -619,8 +765,9 @@ function toggleTheme() {
     localStorage.setItem(STORAGE_KEYS.theme, document.body.classList.contains('light-theme') ? 'light' : 'dark');
 }
 
+/* ============ ЭКСПОРТ / ИМПОРТ ============ */
 function exportData() {
-    const data = { characters, activeCharId, spellDatabase, characterSpells, version: 4 };
+    const data = { characters, activeCharId, spellDatabase, characterSpells, version: 5 };
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a'); a.href = url; a.download = `dnd-spells-backup-${new Date().toISOString().slice(0, 10)}.json`; a.click();
@@ -658,7 +805,7 @@ document.querySelectorAll('.main-tab').forEach(t => {
     });
 });
 
-/* ============ ФИЛЬТРАЦИЯ И СОРТИРОВКА ============ */
+/* ============ ФИЛЬТРАЦИЯ ============ */
 function renderQuickTags() {
     const container = document.getElementById('quick-tags-container');
     const allTags = new Set();
@@ -679,18 +826,15 @@ function addTagToSearch(tag) {
     if (!val.includes(tag)) input.value = val + tag + ' ';
     filterDatabase(); input.focus();
 }
-
 function toggleSort() {
     sortByAlphabet = !sortByAlphabet;
     document.getElementById('sort-btn').classList.toggle('active', sortByAlphabet);
     filterDatabase();
 }
-
 function toggleLevelFilter(e) {
     e.stopPropagation();
     document.getElementById('level-dropdown').classList.toggle('active');
 }
-
 function resetLevels(e) {
     e.stopPropagation();
     document.querySelectorAll('.level-cb').forEach(cb => cb.checked = false);
@@ -698,8 +842,6 @@ function resetLevels(e) {
     document.getElementById('filter-btn').classList.remove('active');
     filterDatabase();
 }
-
-// Обработка чекбоксов уровней
 document.querySelectorAll('.level-cb').forEach(cb => {
     cb.addEventListener('change', () => {
         selectedLevels = Array.from(document.querySelectorAll('.level-cb:checked')).map(c => parseInt(c.value));
@@ -707,8 +849,6 @@ document.querySelectorAll('.level-cb').forEach(cb => {
         filterDatabase();
     });
 });
-
-// Закрытие выпадающего списка при клике вне его
 document.addEventListener('click', (e) => {
     const dropdown = document.getElementById('level-dropdown');
     const btn = document.getElementById('filter-btn');
@@ -717,43 +857,34 @@ document.addEventListener('click', (e) => {
     }
 });
 
-
 const filterDatabaseDebounced = debounce(() => filterDatabase(), 150);
 function filterDatabase() {
     const query = document.getElementById('search-input').value.toLowerCase().trim();
     const container = document.getElementById('db-container');
     container.innerHTML = '';
 
-    // 1. Фильтрация
     let filtered = spellDatabase.filter(spell => {
-        // Фильтр по уровням
         if (selectedLevels.length > 0 && !selectedLevels.includes(spell.level)) return false;
-        
-        // Фильтр по тексту
         if (query) {
             const text = (spell.name + ' ' + (spell.eng || '') + ' ' + (spell.tags || []).join(' ')).toLowerCase();
             if (!query.split(' ').filter(Boolean).every(part => text.includes(part))) return false;
         }
-        
         return true;
     });
 
-    // 2. Сортировка
     if (sortByAlphabet) {
         filtered = [...filtered].sort((a, b) => (a.name || '').localeCompare(b.name || '', 'ru'));
     }
 
     if (filtered.length === 0) {
-        container.innerHTML = '<p style="text-align:center; width:100%; color:var(--text-muted);">Ничего не найдено по заданным критериям.</p>';
+        container.innerHTML = '<p style="text-align:center; width:100%; color:var(--text-muted);">Ничего не найдено.</p>';
         return;
     }
 
-    // 3. Отрисовка
     filtered.forEach(spell => {
         const card = document.createElement('div');
         card.className = 'card';
         const cost = MANA_COSTS[spell.level] ?? 0;
-
         card.innerHTML = `
             <div class="card-header" onclick="openViewSpellModal('${spell.id}')">
                 <div>
@@ -784,7 +915,7 @@ document.addEventListener('click', (e) => {
     if (!searchBar.contains(e.target) && !container.contains(e.target)) container.classList.remove('active');
 });
 
-/* ============ ПРОСМОТР ЗАКЛИНАНИЯ (МОДАЛКА) ============ */
+/* ============ ПРОСМОТР ЗАКЛИНАНИЯ ============ */
 function openViewSpellModal(spellId) {
     const spell = spellDatabase.find(s => s.id === spellId);
     if (!spell) return;
@@ -1083,14 +1214,29 @@ function removeFromList(itemId) {
     arr.splice(idx, 1); saveAll(); renderPlayerCards(); showToast('Убрано из списка', '#f39c12');
 }
 
-/* ============ МАНА ============ */
+/* ============ ОБНОВЛЕНИЕ UI (МАНА, ХП, ДЕНЬГИ) ============ */
 function updateUI() {
+    // Мана
     document.getElementById('current-mana').textContent = currentMana;
     document.getElementById('max-mana-display').textContent = maxMana;
-    const percent = Math.min(100, Math.max(0, (currentMana / maxMana) * 100));
-    const bar = document.getElementById('mana-bar');
-    bar.style.width = percent + '%'; bar.style.background = percent < 20 ? '#f44336' : '#4a90e2';
+    const manaPercent = Math.min(100, Math.max(0, (currentMana / maxMana) * 100));
+    const manaBar = document.getElementById('mana-bar');
+    manaBar.style.width = manaPercent + '%'; 
+    manaBar.style.background = manaPercent < 20 ? '#f44336' : 'var(--mana-color)';
 
+    // ХП
+    document.getElementById('current-hp').textContent = currentHp;
+    document.getElementById('max-hp-display').textContent = maxHp;
+    const hpPercent = Math.min(100, Math.max(0, (currentHp / maxHp) * 100));
+    const hpBar = document.getElementById('hp-bar');
+    hpBar.style.width = hpPercent + '%';
+
+    // Деньги
+    document.getElementById('money-gold').textContent = money.gold;
+    document.getElementById('money-silver').textContent = money.silver;
+    document.getElementById('money-copper').textContent = money.copper;
+
+    // Кнопки заклинаний
     document.querySelectorAll('.card-action').forEach(btn => {
         const cost = parseInt(btn.dataset.cost);
         if (currentMana < cost) { btn.disabled = true; btn.textContent = `Не хватает (${cost})`; }
@@ -1098,28 +1244,89 @@ function updateUI() {
     });
 }
 
+/* ============ ДЕЙСТВИЯ ============ */
+function changeMoney(type, amount) {
+    money[type] = Math.max(0, money[type] + amount);
+    saveCharacterSettings(); updateUI();
+}
+
 function castSpell(cost, name) {
     if (currentMana >= cost) {
         currentMana -= cost; saveCharacterSettings(); updateUI(); showToast(`✨ ${name} (-${cost} маны)`, '#4caf50');
     } else { showToast('Недостаточно маны!', '#f44336'); }
 }
+
 function shortRest() {
-    const restore = Math.floor(maxMana * (shortRestPercent / 100));
-    currentMana = Math.min(maxMana, currentMana + restore); saveCharacterSettings(); updateUI();
-    showToast(`⛺ Короткий отдых: +${restore} маны`, '#f39c12');
+    const restoreMana = Math.floor(maxMana * (shortRestPercent / 100));
+    const restoreHp = Math.floor(maxHp * (shortRestPercent / 100)); // Короткий отдых восстанавливает часть ХП
+    currentMana = Math.min(maxMana, currentMana + restoreMana); 
+    currentHp = Math.min(maxHp, currentHp + restoreHp);
+    saveCharacterSettings(); updateUI();
+    showToast(`⛺ Отдых: +${restoreMana} маны, +${restoreHp} ХП`, '#f39c12');
 }
+
 function longRest() {
-    currentMana = maxMana; saveCharacterSettings(); updateUI(); showToast('🌙 Длинный отдых', '#27ae60');
+    currentMana = maxMana; 
+    currentHp = maxHp;
+    saveCharacterSettings(); updateUI(); showToast('🌙 Полное восстановление', '#27ae60');
 }
+
 function openPotionModal() { openModal('modal-potion'); }
 function drinkPotion(roll) {
-    const restore = roll * 2; currentMana = Math.min(maxMana, currentMana + restore);
+    const restore = roll * 2; 
+    currentMana = Math.min(maxMana, currentMana + restore);
     saveCharacterSettings(); updateUI(); closeModal('modal-potion'); showToast(`🧪 Зелье: +${restore} маны`, '#8e44ad');
 }
 
+/* ============ КУБИКИ ============ */
+function addDie(sides) {
+    diceQueue.push(sides);
+    renderDiceQueue();
+}
+function clearDice() {
+    diceQueue = [];
+    renderDiceQueue();
+    document.getElementById('dice-result').textContent = '';
+}
+function renderDiceQueue() {
+    const container = document.getElementById('dice-queue');
+    container.innerHTML = '';
+    if (diceQueue.length === 0) {
+        container.innerHTML = '<span class="dice-empty">Нажмите на кубик ниже, чтобы добавить его в очередь</span>';
+        return;
+    }
+    // Группируем одинаковые кубики для красоты (например, 3d6)
+    const counts = {};
+    diceQueue.forEach(d => counts[d] = (counts[d] || 0) + 1);
+    for (let sides in counts) {
+        const div = document.createElement('div');
+        div.className = 'dice-item';
+        div.textContent = `${counts[sides]}d${sides}`;
+        container.appendChild(div);
+    }
+}
+function rollDice() {
+    if (diceQueue.length === 0) { showToast('Добавьте кубики для броска!', '#f39c12'); return; }
+    let total = 0;
+    let results = [];
+    diceQueue.forEach(sides => {
+        const roll = Math.floor(Math.random() * sides) + 1;
+        total += roll;
+        results.push(roll);
+    });
+    document.getElementById('dice-result').innerHTML = `Результат: <span style="color:var(--mana-color)">${total}</span>`;
+    showToast(`🎲 Выпало: ${total}`, '#4caf50');
+    // Не очищаем очередь сразу, чтобы можно было кинуть еще раз
+}
+
+/* ============ СОБЫТИЯ ФОРМЫ ============ */
 document.getElementById('max-mana-input').addEventListener('input', (e) => {
     let val = parseInt(e.target.value); if (isNaN(val) || val < 1) val = 1;
     maxMana = val; if (currentMana > maxMana) currentMana = maxMana; saveCharacterSettings(); updateUI();
+});
+document.getElementById('max-hp-input').addEventListener('input', (e) => {
+    let val = parseInt(e.target.value); if (isNaN(val) || val < 1) val = 1;
+    maxHp = val; if (currentHp > maxHp) currentHp = maxHp; saveCharacterSettings(); updateUI();
 });
 document.getElementById('short-rest-input').addEventListener('change', (e) => { shortRestPercent = parseInt(e.target.value); saveCharacterSettings(); });
 document.getElementById('char-select').addEventListener('change', switchCharacter);
