@@ -358,6 +358,26 @@ button { font-family: inherit; }
 .saving-throw-row { display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.05); padding: 6px; border-radius: 4px; margin-bottom: 10px; }
 .saving-throw-label { font-weight: bold; font-size: 0.9rem; color: var(--text-muted); }
 
+/* Таблица оружия */
+.weapon-table { width: 100%; border-collapse: collapse; margin-bottom: 15px; font-size: 0.9rem; }
+.weapon-table th { text-align: left; padding: 8px; border-bottom: 1px solid var(--border-color); color: var(--text-muted); }
+.weapon-table td { padding: 8px; border-bottom: 1px solid var(--border-color); }
+.weapon-table input { width: 100%; padding: 5px; background: var(--bg-color); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 4px; }
+.weapon-actions { display: flex; gap: 5px; justify-content: flex-end; margin-top: 10px; }
+.weapon-roll-btn { background: var(--mana-color); color: white; border: none; padding: 6px 10px; border-radius: 4px; font-size: 0.8rem; cursor: pointer; margin-right: 5px; }
+.weapon-roll-btn.dmg { background: var(--danger); }
+.weapon-roll-btn:hover { opacity: 0.8; }
+
+#toast {
+    position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
+    background: rgba(0,0,0,.9); color: white; padding: 12px 24px;
+    border-radius: 20px; opacity: 0; transition: opacity .3s;
+    pointer-events: none; z-index: 2000; text-align: center;
+    border: 1px solid var(--border-color); max-width: 90%;
+}
+#toast.show { opacity: 1; }
+.icon { width: 20px; text-align: center; }
+.help-text { font-size: .75rem; color: var(--text-muted); margin-top: 4px; line-height: 1.4; }
 </style>
 </head>
 <body>
@@ -501,7 +521,7 @@ button { font-family: inherit; }
 
 <!-- Модалка ОРУЖИЯ -->
 <div class="modal-overlay" id="modal-weapons">
-    <div class="modal" style="max-width: 600px;">
+    <div class="modal" style="max-width: 650px;">
         <button class="close-modal" onclick="closeModal('modal-weapons')">✕</button>
         <h2>Оружие</h2>
         
@@ -510,7 +530,8 @@ button { font-family: inherit; }
                 <tr>
                     <th>Название</th>
                     <th style="width:70px;">Бонус</th>
-                    <th style="width:120px;">Урон / Вид</th>
+                    <th style="width:120px;">Урон</th>
+                    <th style="width:120px;">Действия</th>
                     <th style="width:40px;"></th>
                 </tr>
             </thead>
@@ -520,10 +541,10 @@ button { font-family: inherit; }
         </table>
         
         <div class="weapon-actions">
-            <button class="btn-cancel" onclick="addWeapon()">+ Добавить</button>
+            <button class="btn-cancel" onclick="addWeapon()">+ Добавить оружие</button>
             <button class="btn-save" onclick="saveWeapons()">Сохранить</button>
         </div>
-        <p class="help-text" style="margin-top:10px;">При сотворении заклинания или нажатии на бросок оружия, кубики будут автоматически добавлены в меню кубиков.</p>
+        <p class="help-text" style="margin-top:10px;">Кнопка «Атака» бросает d20 + ваш бонус. Кнопка «Урон» бросает указанный кубик.</p>
     </div>
 </div>
 
@@ -692,8 +713,8 @@ let maxHp = 100;
 let currentHp = 100;
 let money = { gold: 0, silver: 0, copper: 0 };
 let stats = { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 };
-let skills = {}; // { acrobatics: 0, animal: 0, ... }
-let savingThrows = {}; // { str: 0, dex: 0, ... }
+let skills = {}; 
+let savingThrows = {}; 
 let weapons = []; 
 let shortRestPercent = 30;
 let pendingSpellId = null;
@@ -755,7 +776,7 @@ function showToast(msg, color = '#333') {
     toast.style.backgroundColor = color;
     toast.classList.add('show');
     clearTimeout(toast._timer);
-    toast._timer = setTimeout(() => toast.classList.remove('show'), 3000);
+    toast._timer = setTimeout(() => toast.classList.remove('show'), 2500);
 }
 function closeModal(id) { document.getElementById(id).classList.remove('active'); }
 function openModal(id) { document.getElementById(id).classList.add('active'); }
@@ -822,7 +843,6 @@ function loadCharacterSettings() {
     money = c.money || { gold: 0, silver: 0, copper: 0 };
     stats = c.stats || { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 };
     
-    // Восстановление навыков (если их нет, создаем пустые)
     skills = c.skills || {};
     savingThrows = c.savingThrows || {};
     
@@ -926,7 +946,6 @@ function openStatsModal() {
         const baseMod = getModifier(stats[key]);
         const statModStr = baseMod >= 0 ? `+${baseMod}` : baseMod;
         
-        // Блок спасброска
         const saveState = savingThrows[key] || 0;
         const saveBonus = baseMod + (saveState === 1 ? 2 : saveState === 2 ? 4 : 0);
         const saveStr = saveBonus >= 0 ? `+${saveBonus}` : saveBonus;
@@ -934,7 +953,6 @@ function openStatsModal() {
         let skillsHtml = '';
         const skillsForStat = SKILLS_LIST[key] || [];
         
-        // Сортировка навыков по алфавиту
         skillsForStat.sort((a, b) => a.name.localeCompare(b.name)).forEach(skill => {
             const skillState = skills[skill.id] || 0;
             const skillBonus = baseMod + (skillState === 1 ? 2 : skillState === 2 ? 4 : 0);
@@ -984,13 +1002,11 @@ function openStatsModal() {
     openModal('modal-stats');
 }
 
-// Переключение владения навыком (0 -> 1 -> 2 -> 0)
 function toggleSkill(skillId) {
     skills[skillId] = ((skills[skillId] || 0) + 1) % 3;
     updateSkillUI(skillId);
 }
 
-// Переключение владения спасброском (0 -> 1 -> 2 -> 0)
 function toggleSave(statKey) {
     savingThrows[statKey] = ((savingThrows[statKey] || 0) + 1) % 3;
     updateSkillUI(statKey, true);
@@ -1005,14 +1021,11 @@ function updateStat(key) {
     const baseMod = getModifier(val);
     document.getElementById(`mod-${key}`).textContent = baseMod >= 0 ? `+${baseMod}` : baseMod;
     
-    // Обновляем спасбросок
     updateSkillUI(key, true);
     
-    // Обновляем навыки этой характеристики
     (SKILLS_LIST[key] || []).forEach(s => updateSkillUI(s.id));
 }
 
-// Обновление UI для конкретного навыка или спасброска
 function updateSkillUI(id, isSave = false) {
     let statKey, elementId;
     
@@ -1020,7 +1033,6 @@ function updateSkillUI(id, isSave = false) {
         statKey = id;
         elementId = `save-${id}`;
     } else {
-        // Ищем навык в списке
         for (const key in SKILLS_LIST) {
             if (SKILLS_LIST[key].some(s => s.id === id)) {
                 statKey = key;
@@ -1049,7 +1061,6 @@ function updateSkillUI(id, isSave = false) {
 }
 
 function saveStats() {
-    // Значения уже сохранены в объект `stats` при вводе, просто сохраняем в персонажа
     saveCharacterSettings();
     closeModal('modal-stats');
     showToast('Характеристики сохранены', '#4caf50');
@@ -1065,15 +1076,19 @@ function renderWeaponList() {
     const tbody = document.getElementById('weapon-list');
     tbody.innerHTML = '';
     if (weapons.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:var(--text-muted);">Нет оружия</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:var(--text-muted);">Нет оружия</td></tr>';
         return;
     }
     weapons.forEach((w, i) => {
         const tr = document.createElement('tr');
         tr.innerHTML = `
-            <td><input type="text" value="${escapeHtml(w.name)}" onchange="weapons[${i}].name = this.value"></td>
+            <td><input type="text" value="${escapeHtml(w.name)}" onchange="weapons[${i}].name = this.value" placeholder="Меч"></td>
             <td><input type="text" value="${escapeHtml(w.bonus)}" onchange="weapons[${i}].bonus = this.value" placeholder="+0"></td>
             <td><input type="text" value="${escapeHtml(w.damage)}" onchange="weapons[${i}].damage = this.value" placeholder="1d6"></td>
+            <td style="white-space:nowrap;">
+                <button class="weapon-roll-btn" onclick="rollWeaponAttack(${i})">Атака</button>
+                <button class="weapon-roll-btn dmg" onclick="rollWeaponDamage(${i})">Урон</button>
+            </td>
             <td style="text-align:center;"><button class="coin-btn" style="color:var(--danger);" onclick="removeWeapon(${i})">✕</button></td>
         `;
         tbody.appendChild(tr);
@@ -1094,6 +1109,48 @@ function saveWeapons() {
     saveCharacterSettings();
     closeModal('modal-weapons');
     showToast('Оружие сохранено', '#4caf50');
+}
+
+function rollWeaponAttack(index) {
+    const w = weapons[index];
+    const bonusStr = (w.bonus || '').replace(/\s+/g, '');
+    let bonusVal = 0;
+    if (bonusStr.startsWith('+')) bonusVal = parseInt(bonusStr.slice(1)) || 0;
+    else if (bonusStr.startsWith('-')) bonusVal = -parseInt(bonusStr.slice(1)) || 0;
+    else bonusVal = parseInt(bonusStr) || 0;
+
+    const roll = Math.floor(Math.random() * 20) + 1;
+    const total = roll + bonusVal;
+    showToast(`⚔️ Атака (${w.name || 'Оружие'}): d20 [${roll}] + ${bonusVal} = ${total}`, '#4a90e2');
+}
+
+function rollWeaponDamage(index) {
+    const w = weapons[index];
+    const dmgStr = w.damage || '';
+    const regex = /(\d*)d(\d+)((?:\s*[\+\-\*\/]\s*\d+)*)/gi;
+    let match;
+    
+    if ((match = regex.exec(dmgStr)) !== null) {
+        let count = match[1] === '' ? 1 : parseInt(match[1]);
+        let sides = parseInt(match[2]);
+        let modifierStr = match[3] || '';
+        let modVal = 0;
+        
+        if (modifierStr) {
+            const cleanMod = modifierStr.replace(/\s/g, '');
+            if (cleanMod.startsWith('+')) modVal = parseInt(cleanMod.slice(1)) || 0;
+            else if (cleanMod.startsWith('-')) modVal = -parseInt(cleanMod.slice(1)) || 0;
+        }
+        
+        let rollSum = 0;
+        for(let i=0; i<count; i++) {
+            rollSum += Math.floor(Math.random() * sides) + 1;
+        }
+        const total = rollSum + modVal;
+        showToast(`💥 Урон (${w.name || 'Оружие'}): ${count}d${sides}${modifierStr} = ${total}`, '#e74c3c');
+    } else {
+        showToast('Неверный формат урона. Пример: 1d6+2', '#f39c12');
+    }
 }
 
 /* ============ ФИЛЬТРАЦИЯ ============ */
