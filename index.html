@@ -33,18 +33,70 @@ body {
 }
 button { font-family: inherit; }
 
+/* Профиль */
 .profile-bar {
     background: var(--panel-bg); padding: 10px 15px;
     display: flex; justify-content: space-between; align-items: center;
     border-bottom: 1px solid var(--border-color); flex-wrap: wrap; gap: 8px;
 }
-.profile-name { font-weight: bold; display: flex; align-items: center; gap: 8px; }
+.profile-name { font-weight: bold; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .profile-select {
     background: var(--bg-color); color: var(--text-main);
     border: 1px solid var(--border-color); padding: 5px; border-radius: 5px;
     max-width: 150px;
 }
-.theme-toggle { background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--text-main); }
+.header-buttons { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.theme-toggle { background: none; border: none; font-size: 1.2rem; cursor: pointer; color: var(--text-main); padding: 5px; }
+.theme-toggle:hover { color: var(--mana-color); }
+
+/* Выбор цвета */
+.color-picker-wrapper { position: relative; }
+.color-dropdown {
+    position: absolute; top: 45px; right: 0;
+    background: var(--card-bg); border: 1px solid var(--border-color);
+    border-radius: 8px; padding: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+    display: none; flex-direction: column; align-items: center; gap: 15px; z-index: 300;
+    width: 200px;
+}
+.color-dropdown.active { display: flex; }
+
+.color-wheel-container { position: relative; width: 160px; height: 160px; }
+.color-wheel {
+    width: 100%; height: 100%; border-radius: 50%; cursor: crosshair;
+    background: conic-gradient(red, yellow, lime, cyan, blue, magenta, red);
+    position: relative;
+}
+.color-wheel-white {
+    position: absolute; inset: 0; border-radius: 50%;
+    background: radial-gradient(circle, white 0%, transparent 70%);
+}
+.color-wheel-indicator {
+    position: absolute; width: 12px; height: 12px; border-radius: 50%;
+    border: 2px solid white; transform: translate(-50%, -50%);
+    pointer-events: none; box-shadow: 0 0 3px rgba(0,0,0,0.8);
+    top: 50%; left: 50%;
+}
+
+.slider-container { width: 100%; display: flex; flex-direction: column; gap: 5px; }
+.slider-label { font-size: 0.8rem; color: var(--text-muted); display: flex; justify-content: space-between; }
+input[type=range].lightness-slider {
+    -webkit-appearance: none; width: 100%; height: 15px; border-radius: 7.5px;
+    background: linear-gradient(to right, #000, #fff); outline: none;
+    border: 1px solid var(--border-color);
+}
+input[type=range].lightness-slider::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none; width: 20px; height: 20px;
+    border-radius: 50%; background: var(--text-main); cursor: pointer;
+    border: 2px solid var(--border-color);
+}
+
+.hex-input-group { width: 100%; display: flex; gap: 5px; align-items: center; }
+.hex-input-group input {
+    flex: 1; padding: 5px; text-align: center; border-radius: 4px;
+    border: 1px solid var(--border-color); background: var(--bg-color); color: var(--text-main);
+    font-size: 0.9rem; text-transform: uppercase;
+}
+.color-preview { width: 30px; height: 30px; border-radius: 5px; border: 1px solid var(--border-color); flex-shrink: 0; }
 
 .main-tabs {
     display: flex; background: var(--panel-bg);
@@ -158,7 +210,7 @@ button { font-family: inherit; }
 }
 .btn-add-to-list:hover { background: #357abd; }
 
-/* Боевой режим (Мана, ХП, Кошелек) */
+/* Боевой режим */
 .header {
     background: var(--panel-bg); padding: 15px; text-align: center;
     border-bottom: 1px solid var(--border-color);
@@ -226,6 +278,16 @@ button { font-family: inherit; }
     color: white; font-weight: bold; font-size: .9rem; cursor: pointer; width: 100%;
 }
 .card-action:disabled { background: #555; color: #999; cursor: not-allowed; }
+
+/* Избранное */
+.fav-btn {
+    position: absolute; top: 12px; right: 12px;
+    background: none; border: none; font-size: 1.4rem; cursor: pointer;
+    color: var(--text-muted); padding: 5px; transition: transform .2s;
+    z-index: 10;
+}
+.fav-btn:hover { transform: scale(1.2); }
+.fav-btn.active { color: var(--gold); }
 
 .bottom-panel {
     position: fixed; bottom: 0; left: 0; width: 100%;
@@ -397,6 +459,10 @@ button { font-family: inherit; }
 .team-money { display: flex; gap: 10px; font-size: 0.85rem; font-weight: bold; justify-content: flex-end; }
 .team-money span { display: flex; align-items: center; gap: 4px; }
 
+.team-controls { display: flex; gap: 10px; padding: 10px 15px; background: var(--panel-bg); border-bottom: 1px solid var(--border-color); justify-content: center; flex-wrap: wrap; }
+.team-controls button { padding: 10px 20px; font-weight: bold; border: none; border-radius: 8px; cursor: pointer; font-size: 0.9rem; background: var(--btn-bg); color: var(--text-main); }
+.team-controls button:hover { background: var(--border-color); }
+
 /* Табы в модалке Характеристик */
 .stat-modal-tabs { display: flex; gap: 5px; margin-bottom: 15px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px; overflow-x: auto; }
 .stat-modal-tab { padding: 8px 15px; border-radius: 8px; background: var(--btn-bg); color: var(--text-main); border: 1px solid var(--border-color); cursor: pointer; font-weight: bold; font-size: 0.9rem; white-space: nowrap; }
@@ -423,7 +489,27 @@ button { font-family: inherit; }
         👤 <select id="char-select" class="profile-select"></select>
         <button onclick="openModal('modal-char-settings')" style="background:none; border:none; color:var(--text-muted); cursor:pointer; font-size:1.2rem;" title="Настройки персонажа">⚙️</button>
     </div>
-    <div style="display:flex; gap:6px; align-items:center;">
+    <div class="header-buttons">
+        <div class="color-picker-wrapper">
+            <button class="theme-toggle" onclick="toggleColorPicker(event)" title="Цвет интерфейса">🎨</button>
+            <div class="color-dropdown" id="color-dropdown">
+                <div class="color-wheel-container" id="color-wheel">
+                    <div class="color-wheel"></div>
+                    <div class="color-wheel-white"></div>
+                    <div class="color-wheel-indicator" id="wheel-indicator"></div>
+                </div>
+                
+                <div class="slider-container">
+                    <div class="slider-label"><span>Темнее</span><span>Светлее</span></div>
+                    <input type="range" class="lightness-slider" id="lightness-slider" min="0" max="100" value="50">
+                </div>
+
+                <div class="hex-input-group">
+                    <input type="text" id="hex-input" value="#4a90e2" maxlength="7">
+                    <div class="color-preview" id="color-preview" style="background:#4a90e2;"></div>
+                </div>
+            </div>
+        </div>
         <button onclick="exportData()" class="theme-toggle" title="Экспорт JSON">💾</button>
         <button onclick="importData()" class="theme-toggle" title="Импорт JSON">📥</button>
         <button class="theme-toggle" onclick="toggleTheme()" title="Сменить тему">🌓</button>
@@ -474,7 +560,7 @@ button { font-family: inherit; }
 <div id="page-player" class="page-content">
     <div class="header">
         <div style="display:flex; justify-content:center; gap:10px; margin-bottom:15px;">
-            <button class="btn-icon" style="width:auto; padding:0 15px; background:var(--mana-color);" onclick="openStatsModal()">📊 Характеристики</button>
+            <button class="btn-icon" style="width:auto; padding:0 15px; background:var(--mana-color);" onclick="openStatsModal()">📊 Данные</button>
             <button class="btn-icon" style="width:auto; padding:0 15px; background:var(--warning); color:white;" onclick="openWeaponsModal()">⚔️ Оружие</button>
         </div>
 
@@ -540,6 +626,10 @@ button { font-family: inherit; }
 
 <!-- ГРУППА -->
 <div id="page-team" class="page-content">
+    <div class="team-controls">
+        <button onclick="teamShortRest()" style="background:var(--warning); color:white;">⛺ Короткий отдых для всех</button>
+        <button onclick="teamLongRest()" style="background:var(--success); color:white;">🌙 Длинный отдых для всех</button>
+    </div>
     <div class="team-grid" id="team-container">
         <!-- Заполняется через JS -->
     </div>
@@ -560,7 +650,7 @@ button { font-family: inherit; }
     </div>
 </div>
 
-<!-- Модалка ХАРАКТЕРИСТИК (С ВКЛАДКАМИ) -->
+<!-- Модалка ХАРАКТЕРИСТИК -->
 <div class="modal-overlay" id="modal-stats">
     <div class="modal" style="max-width: 800px;">
         <button class="close-modal" onclick="closeModal('modal-stats')">✕</button>
@@ -570,6 +660,7 @@ button { font-family: inherit; }
             <div class="stat-modal-tab active" onclick="switchStatTab('tab-stats', this)">📊 Характеристики</div>
             <div class="stat-modal-tab" onclick="switchStatTab('tab-proficiencies', this)">📜 Владения</div>
             <div class="stat-modal-tab" onclick="switchStatTab('tab-features', this)">✨ Способности</div>
+            <div class="stat-modal-tab" onclick="switchStatTab('tab-class-features', this)">🎭 Класс</div>
         </div>
 
         <div id="tab-stats" class="stat-tab-content active">
@@ -586,8 +677,15 @@ button { font-family: inherit; }
 
         <div id="tab-features" class="stat-tab-content">
             <div class="form-group">
-                <label>Способности и черты (классовые, расовые, черты)</label>
+                <label>Способности и черты (расовые, черты)</label>
                 <textarea id="features-text" style="min-height: 300px; font-size: 1rem;" placeholder="Например:&#10;Тёмное зрение (60 футов)&#10;Сопротивление урону огнём&#10;Дополнительная атака"></textarea>
+            </div>
+        </div>
+
+        <div id="tab-class-features" class="stat-tab-content">
+            <div class="form-group">
+                <label>Особенности класса (ярость, превосходства, источники магии и т.д.)</label>
+                <textarea id="class-features-text" style="min-height: 300px; font-size: 1rem;" placeholder="Например:&#10;Ярость (2 раза в день)&#10;Боевые превосходства (4 кубика d8)&#10;Источник магии: Бард"></textarea>
             </div>
         </div>
 
@@ -771,10 +869,11 @@ button { font-family: inherit; }
 
 const MANA_COSTS = { 0: 2, 1: 10, 2: 25, 3: 30, 4: 50, 5: 100, 6: 150, 7: 200, 8: 250, 9: 350 };
 const STORAGE_KEYS = {
-    chars: 'dnd_characters_v9',
-    activeChar: 'dnd_active_char_v9',
-    spells: 'dnd_spells_v9',
-    theme: 'dnd_theme'
+    chars: 'dnd_characters_v10',
+    activeChar: 'dnd_active_char_v10',
+    spells: 'dnd_spells_v10',
+    theme: 'dnd_theme',
+    accent: 'dnd_accent'
 };
 
 let characters = [];
@@ -793,6 +892,7 @@ let skills = {};
 let savingThrows = {}; 
 let proficienciesText = '';
 let featuresText = '';
+let classFeaturesText = '';
 let weapons = []; 
 let shortRestPercent = 30;
 let pendingSpellId = null;
@@ -861,6 +961,137 @@ function getModifier(val) {
     return Math.floor((val - 10) / 2);
 }
 
+/* ============ НАСТРОЙКА ЦВЕТА ============ */
+let currentHue = 210, currentSat = 70, currentLight = 50;
+
+function toggleColorPicker(e) {
+    e.stopPropagation();
+    document.getElementById('color-dropdown').classList.toggle('active');
+}
+
+// Функция перевода HSL в HEX
+function hslToHex(h, s, l) {
+    l /= 100;
+    const a = s * Math.min(l, 1 - l) / 100;
+    const f = n => {
+        const k = (n + h / 30) % 12;
+        const color = l - a * Math.max(Math.min(k - 3, 9 - k, 1), -1);
+        return Math.round(255 * color).toString(16).padStart(2, '0');
+    };
+    return `#${f(0)}${f(8)}${f(4)}`;
+}
+
+// Функция перевода HEX в HSL
+function hexToHsl(hex) {
+    let r = parseInt(hex.slice(1, 3), 16) / 255;
+    let g = parseInt(hex.slice(3, 5), 16) / 255;
+    let b = parseInt(hex.slice(5, 7), 16) / 255;
+
+    let max = Math.max(r, g, b), min = Math.min(r, g, b);
+    let h, s, l = (max + min) / 2;
+
+    if (max === min) { h = s = 0; }
+    else {
+        let d = max - min;
+        s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+        switch (max) {
+            case r: h = (g - b) / d + (g < b ? 6 : 0); break;
+            case g: h = (b - r) / d + 2; break;
+            case b: h = (r - g) / d + 4; break;
+        }
+        h /= 6;
+    }
+    return { h: Math.round(h * 360), s: Math.round(s * 100), l: Math.round(l * 100) };
+}
+
+function updateColorFromWheel(e) {
+    const rect = e.target.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    const centerX = rect.width / 2;
+    const centerY = rect.height / 2;
+    
+    // Вычисляем угол и расстояние от центра
+    const dx = x - centerX;
+    const dy = y - centerY;
+    const distance = Math.min(Math.sqrt(dx*dx + dy*dy), centerX);
+    
+    // Угол в градусах (0 - 360)
+    let angle = Math.atan2(dy, dx) * (180 / Math.PI);
+    angle = (angle + 90 + 360) % 360; // Сдвигаем, чтобы красный был справа
+    
+    currentHue = angle;
+    currentSat = Math.round((distance / centerX) * 100);
+    
+    updateColorUI();
+}
+
+function updateColorUI() {
+    const hex = hslToHex(currentHue, currentSat, currentLight);
+    
+    // Обновляем переменную CSS
+    document.documentElement.style.setProperty('--mana-color', hex);
+    localStorage.setItem(STORAGE_KEYS.accent, hex);
+    
+    // Обновляем превью и поле ввода
+    document.getElementById('hex-input').value = hex.toUpperCase();
+    document.getElementById('color-preview').style.background = hex;
+    
+    // Обновляем ползунок
+    document.getElementById('lightness-slider').value = currentLight;
+    
+    // Обновляем позицию кружка на колесе
+    const indicator = document.getElementById('wheel-indicator');
+    const radius = (currentSat / 100) * 70; // 70 - это половина радиуса контейнера (140px / 2)
+    const angleRad = (currentHue - 90) * (Math.PI / 180);
+    const x = 80 + Math.cos(angleRad) * radius;
+    const y = 80 + Math.sin(angleRad) * radius;
+    indicator.style.left = `${x}px`;
+    indicator.style.top = `${y}px`;
+    indicator.style.background = hex;
+}
+
+// События для колеса
+document.getElementById('color-wheel').addEventListener('mousedown', (e) => {
+    updateColorFromWheel(e);
+    const onMouseMove = (ev) => updateColorFromWheel(ev);
+    const onMouseUp = () => {
+        document.removeEventListener('mousemove', onMouseMove);
+        document.removeEventListener('mouseup', onMouseUp);
+    };
+    document.addEventListener('mousemove', onMouseMove);
+    document.addEventListener('mouseup', onMouseUp);
+});
+
+// События для ползунка
+document.getElementById('lightness-slider').addEventListener('input', (e) => {
+    currentLight = parseInt(e.target.value);
+    updateColorUI();
+});
+
+// События для HEX поля
+document.getElementById('hex-input').addEventListener('change', (e) => {
+    let val = e.target.value.trim();
+    if (!val.startsWith('#')) val = '#' + val;
+    if (/^#[0-9A-F]{6}$/i.test(val)) {
+        const hsl = hexToHsl(val);
+        currentHue = hsl.h;
+        currentSat = hsl.s;
+        currentLight = hsl.l;
+        updateColorUI();
+    } else {
+        showToast('Неверный формат HEX. Пример: #FF0000', '#f44336');
+        // Возвращаем старое значение
+        e.target.value = hslToHex(currentHue, currentSat, currentLight).toUpperCase();
+    }
+});
+
+document.addEventListener('click', (e) => {
+    const dropdown = document.getElementById('color-dropdown');
+    const btn = e.target.closest('.color-picker-wrapper');
+    if (!btn) dropdown.classList.remove('active');
+});
+
 /* ============ ХРАНЕНИЕ ============ */
 function saveAll() {
     localStorage.setItem(STORAGE_KEYS.chars, JSON.stringify(characters));
@@ -877,6 +1108,7 @@ function saveCharacterSettings() {
     c.savingThrows = { ...savingThrows };
     c.proficiencies = proficienciesText;
     c.features = featuresText;
+    c.classFeatures = classFeaturesText;
     c.weapons = JSON.parse(JSON.stringify(weapons));
     c.folders = c.folders || ['Все'];
     saveAll();
@@ -888,7 +1120,7 @@ function loadData() {
         try { characters = JSON.parse(savedChars) || []; } catch { characters = []; }
     }
     if (!Array.isArray(characters) || characters.length === 0) {
-        characters = [{ id: uid(), name: 'Мой Персонаж', maxMana: 50, currentMana: 50, maxHp: 100, currentHp: 100, money: { gold: 0, silver: 0, copper: 0 }, stats: { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 }, skills: {}, savingThrows: {}, proficiencies: '', features: '', weapons: [], shortRest: 30, folders: ['Все'] }];
+        characters = [{ id: uid(), name: 'Мой Персонаж', maxMana: 50, currentMana: 50, maxHp: 100, currentHp: 100, money: { gold: 0, silver: 0, copper: 0 }, stats: { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 }, skills: {}, savingThrows: {}, proficiencies: '', features: '', classFeatures: '', weapons: [], shortRest: 30, folders: ['Все'] }];
     }
     activeCharId = localStorage.getItem(STORAGE_KEYS.activeChar) || characters[0].id;
     if (!characters.find(c => c.id === activeCharId)) activeCharId = characters[0].id;
@@ -908,6 +1140,15 @@ function loadData() {
         ];
     }
     if (localStorage.getItem(STORAGE_KEYS.theme) === 'light') document.body.classList.add('light-theme');
+    
+    const savedAccent = localStorage.getItem(STORAGE_KEYS.accent);
+    if (savedAccent) {
+        document.documentElement.style.setProperty('--mana-color', savedAccent);
+        const hsl = hexToHsl(savedAccent);
+        currentHue = hsl.h; currentSat = hsl.s; currentLight = hsl.l;
+    }
+    updateColorUI();
+
     loadCharacterSettings();
 }
 
@@ -925,6 +1166,7 @@ function loadCharacterSettings() {
     savingThrows = c.savingThrows || {};
     proficienciesText = c.proficiencies || '';
     featuresText = c.features || '';
+    classFeaturesText = c.classFeatures || '';
     
     Object.values(SKILLS_LIST).flat().forEach(s => { if(skills[s.id] === undefined) skills[s.id] = 0; });
     Object.keys(STAT_NAMES).forEach(k => { if(savingThrows[k] === undefined) savingThrows[k] = 0; });
@@ -961,7 +1203,7 @@ function createCharacter() {
     const name = prompt('Имя нового персонажа:');
     if (!name || !name.trim()) return;
     const newId = uid();
-    characters.push({ id: newId, name: name.trim(), maxMana: 50, currentMana: 50, maxHp: 100, currentHp: 100, money: { gold: 0, silver: 0, copper: 0 }, stats: { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 }, skills: {}, savingThrows: {}, proficiencies: '', features: '', weapons: [], shortRest: 30, folders: ['Все'] });
+    characters.push({ id: newId, name: name.trim(), maxMana: 50, currentMana: 50, maxHp: 100, currentHp: 100, money: { gold: 0, silver: 0, copper: 0 }, stats: { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 }, skills: {}, savingThrows: {}, proficiencies: '', features: '', classFeatures: '', weapons: [], shortRest: 30, folders: ['Все'] });
     activeCharId = newId; saveAll(); updateProfileSelect(); loadCharacterSettings(); renderTabs(); renderPlayerCards(); updateUI(); renderTeam();
     showToast('Персонаж создан!', '#4caf50');
     closeModal('modal-char-settings');
@@ -1030,6 +1272,28 @@ function renderTeam() {
         `;
         container.appendChild(card);
     });
+}
+
+function teamShortRest() {
+    if (!confirm('Восстановить ХП и Ману у всей группы (Короткий отдых)?')) return;
+    characters.forEach(c => {
+        const manaRestore = Math.floor((c.maxMana||50) * ((c.shortRest||30) / 100));
+        const hpRestore = Math.floor((c.maxHp||100) * ((c.shortRest||30) / 100));
+        c.currentMana = Math.min(c.maxMana||50, (c.currentMana||0) + manaRestore);
+        c.currentHp = Math.min(c.maxHp||100, (c.currentHp||0) + hpRestore);
+    });
+    saveAll(); renderTeam(); loadCharacterSettings(); updateUI();
+    showToast('Группа отдохнула (Короткий отдых)', '#f39c12');
+}
+
+function teamLongRest() {
+    if (!confirm('Полностью восстановить ХП и Ману у всей группы (Длинный отдых)?')) return;
+    characters.forEach(c => {
+        c.currentMana = c.maxMana || 50;
+        c.currentHp = c.maxHp || 100;
+    });
+    saveAll(); renderTeam(); loadCharacterSettings(); updateUI();
+    showToast('Группа полностью восстановилась', '#27ae60');
 }
 
 /* ============ НАВЫКИ И ХАРАКТЕРИСТИКИ ============ */
@@ -1103,6 +1367,7 @@ function openStatsModal() {
 
     document.getElementById('proficiencies-text').value = proficienciesText;
     document.getElementById('features-text').value = featuresText;
+    document.getElementById('class-features-text').value = classFeaturesText;
 
     // Сброс табов на первый
     document.querySelectorAll('.stat-tab-content').forEach(el => el.classList.remove('active'));
@@ -1169,6 +1434,7 @@ function updateSkillUI(id, isSave = false) {
 function saveStats() {
     proficienciesText = document.getElementById('proficiencies-text').value;
     featuresText = document.getElementById('features-text').value;
+    classFeaturesText = document.getElementById('class-features-text').value;
     saveCharacterSettings();
     closeModal('modal-stats');
     renderTeam();
@@ -1649,7 +1915,12 @@ function renderPlayerCards() {
         const spell = spellDatabase.find(s => s.id === item.spellId); if (!spell) return;
         const cost = MANA_COSTS[spell.level] ?? 0;
         const card = document.createElement('div'); card.className = 'card';
+        
+        const isFav = item.isFavorite || false;
+        const favClass = isFav ? 'active' : '';
+        
         card.innerHTML = `
+            <button class="fav-btn ${favClass}" data-id="${escapeHtml(item.id)}" title="В избранное">★</button>
             <button class="delete-btn" data-id="${escapeHtml(item.id)}" title="Убрать из списка">✕</button>
             <div class="card-header" onclick="openViewSpellModal('${spell.id}')">
                 <div>
@@ -1661,14 +1932,36 @@ function renderPlayerCards() {
             <button class="card-action" data-cost="${cost}" onclick="event.stopPropagation(); castSpell('${spell.id}', ${cost})">Сотворить (${cost})</button>
         `;
         card.querySelector('.delete-btn').addEventListener('click', (e) => { e.stopPropagation(); removeFromList(item.id); });
+        card.querySelector('.fav-btn').addEventListener('click', (e) => { e.stopPropagation(); toggleFavorite(item.id); });
         container.appendChild(card);
     });
+    
+    // Сортируем избранное наверх
+    const cards = Array.from(container.children);
+    cards.sort((a, b) => {
+        const aFav = a.querySelector('.fav-btn').classList.contains('active');
+        const bFav = b.querySelector('.fav-btn').classList.contains('active');
+        return bFav - aFav;
+    });
+    cards.forEach(c => container.appendChild(c));
+    
     updateUI();
 }
 
 function removeFromList(itemId) {
     const arr = getCharSpells(); const idx = arr.findIndex(x => x.id === itemId); if (idx < 0) return;
     arr.splice(idx, 1); saveAll(); renderPlayerCards(); showToast('Убрано из списка', '#f39c12');
+}
+
+function toggleFavorite(itemId) {
+    const arr = getCharSpells();
+    const item = arr.find(x => x.id === itemId);
+    if (item) {
+        item.isFavorite = !item.isFavorite;
+        saveAll();
+        renderPlayerCards();
+        showToast(item.isFavorite ? '⭐ Добавлено в избранное' : 'Убрано из избранного', '#f39c12');
+    }
 }
 
 /* ============ ОБНОВЛЕНИЕ UI ============ */
@@ -1887,4 +2180,3 @@ loadData(); updateProfileSelect(); filterDatabase(); renderTabs(); renderPlayerC
 </script>
 </body>
 </html>
-```
