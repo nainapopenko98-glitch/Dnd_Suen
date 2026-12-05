@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dnd-spells-v9';
+const CACHE_NAME = 'dnd-spells-v10';
 const ASSETS = [
   './',
   './index.html',
@@ -26,8 +26,12 @@ self.addEventListener('activate', (e) => {
   self.clients.claim(); // Берем контроль над страницей сразу
 });
 
-// Стратегия "Сначала сеть, потом кэш" (Network First)
+// Единый обработчик fetch
 self.addEventListener('fetch', (e) => {
+  // Не кэшируем не-GET запросы (например, запросы к Supabase)
+  if (e.request.method !== 'GET') return;
+
+  // Стратегия "Сначала сеть, потом кэш" (Network First)
   e.respondWith(
     fetch(e.request)
       .then((response) => {
