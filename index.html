@@ -10,7 +10,6 @@
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <style>
 :root {
-    /* Эти переменные будут переопределяться через JS в зависимости от выбора цвета */
     --bg-color: #1a1a2e; --panel-bg: #16213e; --card-bg: #0f3460;
     --text-main: #e0e0e0; --text-muted: #a0a0a0; --border-color: #2a2a4a;
     --mana-color: #4a90e2; --btn-bg: #2a2a4a; --success: #4caf50;
@@ -19,13 +18,6 @@
     --hp-color: #e74c3c; --hp-bg: #2c3e50;
     --gold: #f1c40f; --silver: #bdc3c7; --copper: #d35400;
     --fav-color: #f1c40f;
-}
-/* Переопределение для светлой темы по умолчанию (синий) */
-body.light-theme {
-    --bg-color: #f4f4f4; --panel-bg: #ffffff; --card-bg: #ffffff;
-    --text-main: #333; --text-muted: #666; --border-color: #ccc;
-    --btn-bg: #e0e0e0; --tag-bg: #e8f0fe; --tag-color: #1967d2;
-    --info-box: #f0f4f8;
 }
 * { box-sizing: border-box; }
 body {
@@ -47,7 +39,7 @@ button { font-family: inherit; }
     border: 1px solid var(--border-color); padding: 5px; border-radius: 5px;
     max-width: 150px;
 }
-.theme-toggle { background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--text-main); position: relative; }
+.theme-toggle { background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--text-main); position: relative; padding: 5px;}
 
 .main-tabs {
     display: flex; background: var(--panel-bg);
@@ -407,7 +399,6 @@ button { font-family: inherit; }
 .stat-tab-content { display: none; }
 .stat-tab-content.active { display: block; }
 
-/* Палитра цветов */
 .color-picker {
     position: absolute; top: 50px; right: 10px;
     background: var(--card-bg); border: 1px solid var(--border-color);
@@ -871,7 +862,6 @@ const SKILLS_LIST = {
     ]
 };
 
-// Палитра цветов: [Темный фон, Темная панель, Темная карточка, Светлый фон, Светлая панель, Акцент]
 const COLOR_THEMES = {
     blue:   { darkBg: '#1a1a2e', darkPanel: '#16213e', darkCard: '#0f3460', lightBg: '#f4f4f4', lightPanel: '#ffffff', accent: '#4a90e2' },
     red:    { darkBg: '#2e1a1a', darkPanel: '#3e1616', darkCard: '#600f0f', lightBg: '#f4f0f0', lightPanel: '#ffffff', accent: '#e74c3c' },
@@ -916,7 +906,6 @@ function applyThemeColor(colorKey) {
         root.style.setProperty('--info-box', theme.darkBg);
     }
     
-    // Обновляем активный свотч в палитре
     document.querySelectorAll('.color-swatch').forEach(sw => {
         sw.classList.toggle('active', sw.dataset.color === colorKey);
     });
@@ -931,7 +920,8 @@ function toggleColorPicker(e) {
 
 document.addEventListener('click', (e) => {
     const picker = document.getElementById('color-picker');
-    if (!picker.contains(e.target) && !e.target.closest('[onclick="toggleColorPicker(event)"]')) {
+    const btn = document.querySelector('button[onclick="toggleColorPicker(event)"]');
+    if (picker && !picker.contains(e.target) && e.target !== btn) {
         picker.classList.remove('active');
     }
 });
@@ -1013,11 +1003,9 @@ function loadData() {
     }
     if (localStorage.getItem(STORAGE_KEYS.theme) === 'light') document.body.classList.add('light-theme');
     
-    // Восстановление цветовой схемы
     const savedColor = localStorage.getItem(STORAGE_KEYS.accentColor) || 'blue';
     applyThemeColor(savedColor);
     
-    // Рендер палитры
     const picker = document.getElementById('color-picker');
     picker.innerHTML = '';
     Object.keys(COLOR_THEMES).forEach(key => {
@@ -1473,7 +1461,6 @@ function filterDatabase() {
         return true;
     });
 
-    // Сортировка: сначала избранные, потом остальные
     filtered = [...filtered].sort((a, b) => {
         if (a.favorite && !b.favorite) return -1;
         if (!a.favorite && b.favorite) return 1;
@@ -1501,7 +1488,6 @@ function filterDatabase() {
             <button class="btn-add-to-list" onclick="event.stopPropagation(); promptAddToList('${spell.id}')">➕ В список персонажа</button>
         `;
 
-        // Звездочка избранного
         const favBtn = document.createElement('button');
         favBtn.className = `fav-btn ${spell.favorite ? 'is-fav' : ''}`;
         favBtn.innerHTML = spell.favorite ? '⭐' : '☆';
@@ -1827,7 +1813,6 @@ function renderPlayerCards() {
             <button class="card-action" data-cost="${cost}" onclick="event.stopPropagation(); castSpell('${spell.id}', ${cost})">Сотворить (${cost})</button>
         `;
         
-        // Звездочка избранного в списке персонажа
         const favBtn = document.createElement('button');
         favBtn.className = `fav-btn ${spell.favorite ? 'is-fav' : ''}`;
         favBtn.innerHTML = spell.favorite ? '⭐' : '☆';
@@ -1839,7 +1824,6 @@ function renderPlayerCards() {
         container.appendChild(card);
     });
     
-    // Сортировка в списке персонажа: сначала избранные
     const cards = Array.from(container.children);
     cards.sort((a, b) => {
         const aFav = a.classList.contains('favorite') ? 1 : 0;
@@ -2032,6 +2016,13 @@ function rollDice() {
     
     document.getElementById('dice-result').innerHTML = `Итого: <span style="color:var(--mana-color)">${total}</span>`;
     showToast(`🎲 Выпало: ${total}`, '#4caf50');
+}
+
+function toggleTheme() {
+    document.body.classList.toggle('light-theme');
+    const isLight = document.body.classList.contains('light-theme');
+    localStorage.setItem(STORAGE_KEYS.theme, isLight ? 'light' : 'dark');
+    applyThemeColor(currentColor); // Пересчитываем цвета под новую тему
 }
 
 /* ============ СОБЫТИЯ ============ */
