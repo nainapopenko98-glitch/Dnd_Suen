@@ -20,7 +20,6 @@
     --gold: #f1c40f; --silver: #bdc3c7; --copper: #d35400;
     --fav-color: #f1c40f;
 }
-/* Переопределение для светлой темы по умолчанию (синий) */
 body.light-theme {
     --bg-color: #f4f4f4; --panel-bg: #ffffff; --card-bg: #ffffff;
     --text-main: #333; --text-muted: #666; --border-color: #ccc;
@@ -838,7 +837,7 @@ button { font-family: inherit; }
 <script>
 'use strict';
 
-// --- НАЧАЛО БЛОКА ---
+// --- НАЧАЛО БЛОКА SUPABASE ---
 const SUPABASE_URL = 'https://onbkcuukjixnxqwplkwt.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_58XXeZylkjj_xywq4if5oA_Ch6nywL';
 const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -904,7 +903,7 @@ async function saveToCloud() {
         console.error('Ошибка сохранения в облако:', err);
     }
 }
-// --- КОНЕЦ БЛОКА ---
+// --- КОНЕЦ БЛОКА SUPABASE ---
 
 
 const MANA_COSTS = { 0: 2, 1: 10, 2: 25, 3: 30, 4: 50, 5: 100, 6: 150, 7: 200, 8: 250, 9: 350 };
@@ -1367,8 +1366,6 @@ function teamLongRest() {
     showToast('🌙 Вся группа полностью восстановлена!', '#27ae60');
 }
 
-// ... (ОСТАЛЬНЫЕ ФУНКЦИИ ОСТАЛИСЬ БЕЗ ИЗМЕНЕНИЙ, НО С ДОБАВЛЕННОЙ ПРОВЕРКОЙ РОЛЕЙ) ...
-
 function loadData() {
     const savedChars = localStorage.getItem(STORAGE_KEYS.chars);
     if (savedChars) {
@@ -1413,8 +1410,6 @@ function loadData() {
 
     loadCharacterSettings();
 }
-
-// ... (ОСТАЛЬНЫЕ ФУНКЦИИ, ВКЛЮЧАЯ НАВЫКИ, ОРУЖИЕ, ФИЛЬТРАЦИЮ И Т.Д., ОСТАЛИСЬ БЕЗ ИЗМЕНЕНИЙ) ...
 
 function switchStatTab(tabId, btn) {
     document.querySelectorAll('.stat-tab-content').forEach(el => el.classList.remove('active'));
@@ -2296,6 +2291,36 @@ document.getElementById('char-select').addEventListener('change', switchCharacte
 document.querySelectorAll('.modal-overlay').forEach(m => {
     m.addEventListener('click', (e) => { if (e.target === m) m.classList.remove('active'); });
 });
+
+// Функции Экспорта/Импорта для совместимости
+function exportData() {
+    const data = { characters, activeCharId, spellDatabase, characterSpells, version: 10 };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = `dnd-spells-backup-${new Date().toISOString().slice(0, 10)}.json`; a.click();
+    URL.revokeObjectURL(url); showToast('Экспорт готов', '#4caf50');
+}
+function importData() {
+    const input = document.createElement('input'); input.type = 'file'; input.accept = 'application/json,.json';
+    input.onchange = (e) => {
+        const file = e.target.files[0]; if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+            try {
+                const data = JSON.parse(ev.target.result);
+                if (!data.spellDatabase || !Array.isArray(data.spellDatabase)) throw new Error('bad format');
+                if (!confirm('Импорт заменит все текущие данные. Продолжить?')) return;
+                characters = data.characters || characters; spellDatabase = data.spellDatabase; characterSpells = data.characterSpells || {};
+                activeCharId = data.activeCharId || characters[0]?.id;
+                if (!characters.find(c => c.id === activeCharId)) activeCharId = characters[0].id;
+                saveAll(); updateProfileSelect(); loadCharacterSettings(); renderTabs(); renderPlayerCards(); filterDatabase(); updateUI();
+                showToast('Импорт успешен', '#4caf50');
+            } catch (err) { showToast('Ошибка импорта: ' + err.message, '#f44336'); }
+        };
+        reader.readAsText(file);
+    };
+    input.click();
+}
 
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
